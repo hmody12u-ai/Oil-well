@@ -1,0 +1,6 @@
+{
+  "name": "Shale Shaker 2D Engineering Simulator",
+  "description": "Interactive 2D cutaway engineering simulator featuring dual-motor linear and elliptical vibration, mud screen drainage, API RP 13C mesh selection, Tone.js industrial audio, and fault mode simulation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

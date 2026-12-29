@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shale Shaker 2D Engineering Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b1120;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #f59e0b;
+            border: 2px solid #0f172a;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #fbbf24;
+        }
+        #simCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 45%, #131f38 0%, #090e1a 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Header -->
+    <header class="bg-slate-900/90 border-b border-slate-800 px-4 py-3 sticky top-0 z-20 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-white tracking-tight flex items-center gap-2">
+                        Shale Shaker 2D Simulator
+                        <span class="px-2 py-0.5 text-[10px] font-mono-tech uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 rounded-md">2D Cutaway</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Dual-motor linear/elliptical vibration, mud screen drainage &amp; failure mode simulation</p>
+                </div>
+            </div>
+
+            <!-- Playback & Audio Controls -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btnAudio" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-bold flex items-center gap-2 transition">
+                    <span id="audioIcon">🔇</span>
+                    <span id="audioText">Sound: OFF</span>
+                </button>
+                <button id="btnPlayPause" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold flex items-center gap-2 transition shadow-lg shadow-emerald-900/30">
+                    <span id="playIcon">⏸</span>
+                    <span id="playText">Pause</span>
+                </button>
+                <button id="btnSlowMo" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-bold flex items-center gap-1.5 transition">
+                    <span>🐢</span>
+                    <span>Slow-Mo 0.2x</span>
+                </button>
+                <button id="btnReset" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition" title="Reset Parameters">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Live Telemetry Bar -->
+    <section class="bg-slate-900/60 border-b border-slate-800/80 px-4 py-2.5">
+        <div class="max-w-7xl mx-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 flex flex-col">
+                <span class="text-[11px] text-slate-400">Centrifugal Force (G-Force)</span>
+                <span id="telGForce" class="text-lg font-bold text-amber-400 font-mono-tech">5.5 G</span>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 flex flex-col">
+                <span class="text-[11px] text-slate-400">Motor Speed (RPM)</span>
+                <span id="telRPM" class="text-lg font-bold text-cyan-400 font-mono-tech">1520 RPM</span>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 flex flex-col">
+                <span class="text-[11px] text-slate-400">Deck Tilt Angle</span>
+                <span id="telAngle" class="text-lg font-bold text-indigo-400 font-mono-tech">+2.0°</span>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 flex flex-col">
+                <span class="text-[11px] text-slate-400">Solids Separation Eff.</span>
+                <span id="telEff" class="text-lg font-bold text-emerald-400 font-mono-tech">85%</span>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 flex flex-col">
+                <span class="text-[11px] text-slate-400">Cuttings Dryness</span>
+                <span id="telDryness" class="text-lg font-bold text-orange-400 font-mono-tech">82%</span>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 flex flex-col">
+                <span class="text-[11px] text-slate-400">Fluid Beach Endpoint</span>
+                <span id="telBeach" class="text-lg font-bold text-emerald-400 font-mono-tech">62% OK</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content: 2D Simulation Canvas + Controls -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- 2D Canvas Column -->
+        <div class="lg:col-span-9 flex flex-col gap-3">
+
+            <!-- Quick Fault & Repair Toolbar (Directly Above Simulation) -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-rose-400 mr-1 flex items-center gap-1">
+                        <span>⚠️</span>
+                        <span>Faults:</span>
+                    </span>
+                    <button id="btnFailMotor" class="py-1.5 px-3 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/60 text-rose-300 text-xs font-bold flex items-center gap-1.5 transition">
+                        <span>⚡</span>
+                        <span id="txtFailMotor">Trip Motor M2 (Cuttings Pile-Up)</span>
+                    </button>
+                    <button id="btnTearScreen" class="py-1.5 px-3 rounded-lg bg-orange-600/20 hover:bg-orange-600/35 border border-orange-500/50 text-orange-300 text-xs font-bold flex items-center gap-1.5 transition">
+                        <span>💥</span>
+                        <span>Rupture Screen</span>
+                    </button>
+                    <button id="btnRepairAll" class="hidden py-1.5 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-lg shadow-emerald-900/40">
+                        <span>🔧</span>
+                        <span>Repair Motor &amp; Replace Screen</span>
+                    </button>
+                </div>
+
+                <!-- Live Screen Overload Bar -->
+                <div class="flex flex-col gap-1 min-w-[200px] sm:max-w-[260px] w-full sm:w-auto">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span id="faultStatusNote" class="text-slate-400 truncate max-w-[180px]" title="Normal dual-motor operation. Cuttings convey cleanly.">Normal operation</span>
+                        <span id="valScreenLoad" class="font-mono-tech font-bold text-emerald-400 ml-2 shrink-0">Load: 0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-950 border border-slate-800 rounded-full overflow-hidden">
+                        <div id="barScreenLoad" class="h-full bg-emerald-500 transition-all duration-150" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="canvasWrapper" class="relative w-full h-[460px] sm:h-[540px] lg:h-[600px] rounded-2xl border border-slate-800 shadow-2xl overflow-hidden">
+                <canvas id="simCanvas"></canvas>
+
+                <!-- Slow-Mo Badge -->
+                <div id="slowMoBadge" class="hidden absolute top-3 right-3 bg-amber-500/20 border border-amber-500/50 text-amber-300 px-3 py-1 rounded-full text-xs font-bold backdrop-blur-md">
+                    Slow-Motion (0.2x)
+                </div>
+
+                <!-- Motion Mode Badge -->
+                <div class="absolute top-3 left-3 bg-slate-950/75 border border-slate-700/80 text-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold backdrop-blur-md flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                    <span id="motionBadgeText">Linear Motion (45° Thrust Axis)</span>
+                </div>
+
+                <!-- Mud Loss Warning Alert -->
+                <div id="mudLossAlert" class="hidden absolute bottom-3 left-3 bg-rose-950/90 border border-rose-500 text-rose-200 px-3.5 py-2 rounded-xl text-xs font-bold backdrop-blur-md flex items-center gap-2 shadow-lg shadow-rose-950/50 animate-pulse">
+                    <span>⚠️</span>
+                    <span>WARNING: Whole Mud Loss Over Discharge End!</span>
+                </div>
+
+                <!-- Critical Fault Alert Banner -->
+                <div id="faultAlert" class="hidden absolute bottom-3 right-3 bg-red-950/95 border-2 border-red-500 text-red-100 px-4 py-2.5 rounded-xl text-xs font-extrabold backdrop-blur-md flex items-center gap-2 shadow-xl shadow-red-950/60 animate-pulse">
+                    <span>🚨</span>
+                    <span id="faultAlertText">MOTOR M2 TRIPPED: Cuttings Accumulating on Screen!</span>
+                </div>
+            </div>
+
+            <!-- Scientific Legend Bar -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-300">
+                <div class="flex flex-wrap items-center gap-4">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-amber-600 inline-block"></span>
+                        <span>Drilling Mud (Drains Through Mesh)</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-sm bg-slate-400 inline-block"></span>
+                        <span>Drilled Cuttings (Discharged Dry)</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-1 bg-cyan-400 inline-block"></span>
+                        <span>Eccentric Weight Force</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-1.5 bg-rose-500 inline-block"></span>
+                        <span>Resultant Vibration Thrust</span>
+                    </div>
+                </div>
+                <div class="text-slate-400 font-semibold">
+                    Flow: Right (Possum Belly) → Left (Discharge Chute)
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Control Panel -->
+        <aside class="lg:col-span-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col gap-5 h-fit shadow-xl">
+            <div class="border-b border-slate-800 pb-3">
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                    <span class="w-2 h-5 bg-amber-500 rounded-full"></span>
+                    Operational Controls
+                </h2>
+            </div>
+
+            <!-- Motion Mode Selector -->
+            <div class="space-y-2">
+                <label class="block text-sm font-semibold text-slate-200">Vibration Motion Type</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btnLinear" class="motion-btn py-2 px-2 rounded-lg border border-amber-500 bg-amber-500/15 text-xs font-bold text-amber-300 transition">
+                        Linear <span class="block text-[10px] text-amber-400/80 font-mono-tech">45° High-G</span>
+                    </button>
+                    <button id="btnElliptical" class="motion-btn py-2 px-2 rounded-lg border border-slate-700 bg-slate-800/80 text-xs font-bold text-slate-300 hover:border-amber-500/60 transition">
+                        Elliptical <span class="block text-[10px] text-slate-400 font-mono-tech">Balanced Oval</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- G-Force Control -->
+            <div class="space-y-2">
+                <div class="flex justify-between items-center text-sm">
+                    <label for="sliderGForce" class="font-semibold text-slate-200">Vibration (G-Force)</label>
+                    <span id="valGForce" class="font-mono-tech text-amber-400 font-bold">5.5 G</span>
+                </div>
+                <input id="sliderGForce" type="range" min="3.0" max="7.5" step="0.1" value="5.5" class="w-full">
+                <div class="flex justify-between text-[11px] text-slate-500 font-mono-tech">
+                    <span>3.0 G</span>
+                    <span>5.2 G</span>
+                    <span>7.5 G</span>
+                </div>
+            </div>
+
+            <!-- Deck Angle Control -->
+            <div class="space-y-2">
+                <div class="flex justify-between items-center text-sm">
+                    <label for="sliderAngle" class="font-semibold text-slate-200">Deck Angle (Tilt)</label>
+                    <span id="valAngle" class="font-mono-tech text-indigo-400 font-bold">+2.0°</span>
+                </div>
+                <input id="sliderAngle" type="range" min="-1.0" max="5.0" step="0.5" value="2.0" class="w-full">
+                <div class="flex justify-between text-[11px] text-slate-500">
+                    <span>-1° (Downhill)</span>
+                    <span>0° (Flat)</span>
+                    <span>+5° (Uphill)</span>
+                </div>
+            </div>
+
+            <!-- API Mesh Selector -->
+            <div class="space-y-2">
+                <label class="block text-sm font-semibold text-slate-200">Screen Mesh (API RP 13C)</label>
+                <div class="grid grid-cols-2 gap-2" id="meshButtons">
+                    <button data-mesh="80" data-micron="180" class="mesh-btn py-2 px-2 rounded-lg border border-slate-700 bg-slate-800/80 text-xs font-bold text-slate-300 hover:border-amber-500/60 transition">
+                        API 80 <span class="block text-[10px] text-slate-400 font-mono-tech">180 µm (Coarse)</span>
+                    </button>
+                    <button data-mesh="120" data-micron="125" class="mesh-btn py-2 px-2 rounded-lg border border-amber-500 bg-amber-500/15 text-xs font-bold text-amber-300 transition">
+                        API 120 <span class="block text-[10px] text-amber-400/80 font-mono-tech">125 µm (Medium)</span>
+                    </button>
+                    <button data-mesh="170" data-micron="90" class="mesh-btn py-2 px-2 rounded-lg border border-slate-700 bg-slate-800/80 text-xs font-bold text-slate-300 hover:border-amber-500/60 transition">
+                        API 170 <span class="block text-[10px] text-slate-400 font-mono-tech">90 µm (Fine)</span>
+                    </button>
+                    <button data-mesh="200" data-micron="75" class="mesh-btn py-2 px-2 rounded-lg border border-slate-700 bg-slate-800/80 text-xs font-bold text-slate-300 hover:border-amber-500/60 transition">
+                        API 200 <span class="block text-[10px] text-slate-400 font-mono-tech">75 µm (Ultra-Fine)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Flow Rate Control -->
+            <div class="space-y-2">
+                <div class="flex justify-between items-center text-sm">
+                    <label for="sliderFlow" class="font-semibold text-slate-200">Mud Flow Rate</label>
+                    <span id="valFlow" class="font-mono-tech text-cyan-400 font-bold">350 GPM</span>
+                </div>
+                <input id="sliderFlow" type="range" min="100" max="600" step="25" value="350" class="w-full">
+            </div>
+
+            <!-- Mud Viscosity Control -->
+            <div class="space-y-2">
+                <div class="flex justify-between items-center text-sm">
+                    <label for="sliderViscosity" class="font-semibold text-slate-200">Mud Viscosity (Funnel)</label>
+                    <span id="valViscosity" class="font-mono-tech text-amber-300 font-bold">45 s/qt</span>
+                </div>
+                <input id="sliderViscosity" type="range" min="28" max="85" step="1" value="45" class="w-full">
+            </div>
+
+            <!-- Screen Blinding & Wash Control -->
+            <div class="space-y-2">
+                <div class="flex justify-between items-center text-sm">
+                    <label for="sliderBlinding" class="font-semibold text-slate-200">Screen Blinding (Clog)</label>
+                    <span id="valBlinding" class="font-mono-tech text-rose-400 font-bold">0%</span>
+                </div>
+                <input id="sliderBlinding" type="range" min="0" max="75" step="5" value="0" class="w-full">
+                <button id="btnWashScreen" class="w-full py-1.5 px-3 rounded-lg bg-sky-600/20 hover:bg-sky-600/35 border border-sky-500/50 text-sky-300 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <span>🚿</span>
+                    <span>Activate Spray Wash Bar</span>
+                </button>
+            </div>
+
+            <!-- Visual Toggles -->
+            <div class="border-t border-slate-800 pt-4 space-y-3">
+                <label class="flex items-center justify-between cursor-pointer">
+                    <span class="text-sm text-slate-300">Show Force Vectors</span>
+                    <input id="chkVectors" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded cursor-pointer">
+                </label>
+                <label class="flex items-center justify-between cursor-pointer">
+                    <span class="text-sm text-slate-300">Show Orbit Scope Inset</span>
+                    <input id="chkOrbit" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded cursor-pointer">
+                </label>
+                <label class="flex items-center justify-between cursor-pointer">
+                    <span class="text-sm text-slate-300">Show Engineering Labels</span>
+                    <input id="chkLabels" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded cursor-pointer">
+                </label>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        /**
+         * 2D Scientific Shale Shaker Engineering Simulator (HTML5 Canvas + Tone.js)
+         * Virtual Coordinate Space: 1000 x 600 (scaled responsively to fit any viewport)
+         */
+
+        // =========================================================================
+        // 1. SIMULATION STATE & GEOMETRY CONSTANTS
+        // =========================================================================
+        const V_W = 1000;
+        const V_H = 600;
+        const PIVOT_X = 745;       // Right end of screen deck (adjacent to weir)
+        const PIVOT_Y = 305;       // Height of screen deck at weir entry
+        const SCREEN_LEN = 520;    // Length of active screen deck
+        const SUMP_SURFACE_Y = 478;
+
+        const state = {
+            isPlaying: true,
+            slowMo: false,
+            soundEnabled: false,
+            motionMode: 'linear', // 'linear' | 'elliptical'
+            gForce: 5.5,          // 3.0 - 7.5 G
+            deckAngleDeg: 2.0,    // -1.0 to +5.0 degrees
+            apiMesh: 120,         // 80, 120, 170, 200
+            meshMicrons: 125,     // Opening size in microns
+            flowRate: 350,        // GPM
+            viscosity: 45,        // Marsh Funnel seconds/quart (28 - 85)
+            blinding: 0,          // 0 - 75% screen mesh clogging
+            washTimer: 0,         // Active spray bar duration (seconds)
+            motor2Failed: false,  // Single-motor fault: M2 tripped/stalled
+            screenTorn: false,    // Screen mesh ruptured under cuttings overload
+            screenLoad: 0,        // 0 - 100% cuttings pile-up stress on screen
+            sumpContamination: 0, // 0 - 1 solids contamination level in clean mud sump
+            tearLocalX: -250,     // Local X center of screen rupture
+            tearWidth: 120,       // Width of torn mesh opening
+            showVectors: true,
+            showOrbit: true,
+            showLabels: true,
+            phase: 0,             // Eccentric motor rotation phase (rad)
+            lastTime: 0
+        };
+
+        const orbitHistory = [];
+        const smokeParticles = [];
+        const mudParticles = [];
+        const cuttings = [];
+        const clumpBoulders = []; // Large abnormal cuttings clumps piled on the screen
+        const splashes = [];
+        const MAX_MUD = 540;
+        const MAX_CUTTINGS = 360;
+
+        // =========================================================================
+        // 2. CANVAS SETUP & RESPONSIVE SCALING
+        // =========================================================================
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvasWrapper');
+
+        let renderScale = 1;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+            canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const scaleX = rect.width / V_W;
+            const scaleY = rect.height / V_H;
+            renderScale = Math.min(scaleX, scaleY);
+            offsetX = (rect.width - V_W * renderScale) * 0.5;
+            offsetY = (rect.height - V_H * renderScale) * 0.5;
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        // =========================================================================
+        // 3. INTERACTIVE AUDIO ENGINE (Tone.js)
+        // =========================================================================
+        const audio = {
+            initialized: false,
+            masterGain: null,
+            motorOsc1: null,
+            motorOsc2: null,
+            motorFilter: null,
+            motorGain: null,
+            mudNoise: null,
+            mudFilter: null,
+            mudGain: null,
+            rattleSynth: null,
+            tearSynth: null,
+            lastRattleTime: 0
+        };
+
+        async function initAudioEngine() {
+            if (audio.initialized) return;
+            try {
+                await Tone.start();
+                audio.masterGain = new Tone.Gain(0.5).toDestination();
+
+                // Dual Vibrator Motors Hum
+                audio.motorFilter = new Tone.Filter(140, 'lowpass').connect(audio.masterGain);
+                audio.motorGain = new Tone.Gain(0.22).connect(audio.motorFilter);
+                audio.motorOsc1 = new Tone.Oscillator(52, 'sawtooth').connect(audio.motorGain);
+                audio.motorOsc2 = new Tone.Oscillator(54.5, 'triangle').connect(audio.motorGain);
+                audio.motorOsc1.start();
+                audio.motorOsc2.start();
+
+                // Drilling Mud Flow & Screening Hiss
+                audio.mudFilter = new Tone.Filter(900, 'bandpass').connect(audio.masterGain);
+                audio.mudFilter.Q.value = 1.2;
+                audio.mudGain = new Tone.Gain(0.14).connect(audio.mudFilter);
+                audio.mudNoise = new Tone.Noise('pink').connect(audio.mudGain);
+                audio.mudNoise.start();
+
+                // Cuttings Rattle Clicks
+                const rattleGain = new Tone.Gain(0.16).connect(audio.masterGain);
+                audio.rattleSynth = new Tone.MembraneSynth({
+                    pitchDecay: 0.015,
+                    octaves: 2.2,
+                    envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.02 }
+                }).connect(rattleGain);
+
+                // Screen Rupture Tear Sound
+                const tearGain = new Tone.Gain(0.42).connect(audio.masterGain);
+                audio.tearSynth = new Tone.NoiseSynth({
+                    noise: { type: 'brown' },
+                    envelope: { attack: 0.005, decay: 0.55, sustain: 0, release: 0.25 }
+                }).connect(tearGain);
+
+                audio.initialized = true;
+                updateAudioParams();
+            } catch (err) {
+                console.warn('Audio init error:', err);
+            }
+        }
+
+        function updateAudioParams() {
+            if (!audio.initialized) return;
+            try {
+                const active = state.soundEnabled && state.isPlaying;
+                audio.masterGain.gain.rampTo(active ? 0.52 : 0.0, 0.1);
+                if (!active) return;
+
+                const speedScale = state.slowMo ? 0.42 : 1.0;
+                const baseFreq = (40 + (state.gForce - 3.0) * 8.5) * speedScale;
+                audio.motorOsc1.frequency.rampTo(baseFreq, 0.12);
+                audio.motorOsc2.frequency.rampTo(state.motor2Failed ? 16 : baseFreq * 1.045, 0.12);
+                audio.motorGain.gain.rampTo(state.motor2Failed ? 0.15 : 0.24, 0.12);
+
+                const meshPitch = state.apiMesh === 80 ? 700 : state.apiMesh === 120 ? 920 : state.apiMesh === 170 ? 1150 : 1380;
+                audio.mudFilter.frequency.rampTo(meshPitch * speedScale, 0.15);
+                const flowVol = (0.06 + (state.flowRate / 600) * 0.18) * (state.washTimer > 0 ? 1.45 : 1.0);
+                audio.mudGain.gain.rampTo(flowVol, 0.15);
+            } catch (err) {
+                // Ignore rapid ramp errors
+            }
+        }
+
+        function triggerCuttingsRattle(radius) {
+            if (!audio.initialized || !state.soundEnabled || !state.isPlaying) return;
+            const now = performance.now();
+            if (now - audio.lastRattleTime < (state.slowMo ? 160 : 55)) return;
+            audio.lastRattleTime = now;
+            try {
+                const freq = Math.max(180, 520 - radius * 42);
+                audio.rattleSynth.triggerAttackRelease(freq, '32n');
+            } catch (err) {
+                // Ignore overlap
+            }
+        }
+
+        function triggerScreenTearSound() {
+            if (!audio.initialized || !state.soundEnabled) return;
+            try {
+                audio.tearSynth.triggerAttackRelease('2n');
+            } catch (err) {
+                // Ignore
+            }
+        }
+
+        // =========================================================================
+        // 4. TELEMETRY & FAULT LOGIC
+        // =========================================================================
+        function computeBeachFraction() {
+            const flowFactor = state.flowRate / 350;
+            const viscFactor = 0.68 + ((state.viscosity - 28) / 57) * 0.65;
+            const meshFactor = state.apiMesh === 80 ? 0.72 : state.apiMesh === 120 ? 0.92 : state.apiMesh === 170 ? 1.12 : 1.28;
+            const blindFactor = 1 / Math.max(0.24, 1 - state.blinding / 100);
+            const gFactor = 1.15 - (state.gForce - 3.0) * 0.06;
+            const angleFactor = 1 + state.deckAngleDeg * 0.04;
+            let beach = 0.56 * flowFactor * viscFactor * meshFactor * blindFactor * gFactor * angleFactor;
+            if (state.screenTorn) beach = 0.42;
+            return Math.max(0.22, Math.min(1.0, beach));
+        }
+
+        function updateTelemetry() {
+            const rpm = Math.round(1150 + (state.gForce - 3.0) * 148);
+            const effectiveG = state.motor2Failed ? state.gForce * 0.46 : state.gForce;
+            const beach = computeBeachFraction();
+            const beachPct = Math.round(beach * 100);
+            const mudLoss = beachPct >= 88 && !state.screenTorn;
+
+            let eff = state.apiMesh === 80 ? 74 : state.apiMesh === 120 ? 85 : state.apiMesh === 170 ? 92 : 96;
+            if (state.motor2Failed) eff = Math.max(15, eff - 45);
+            if (state.screenTorn) eff = 0;
+
+            let dryness = Math.round(70 + (state.gForce - 3.0) * 3.8 + state.deckAngleDeg * 2.4 - (state.viscosity - 45) * 0.25 - state.blinding * 0.25);
+            dryness = Math.max(25, Math.min(96, dryness));
+            if (state.motor2Failed && !state.screenTorn) dryness = Math.max(22, dryness - 38);
+            if (state.screenTorn) dryness = 0;
+
+            document.getElementById('telGForce').textContent = effectiveG.toFixed(1) + ' G';
+            document.getElementById('telRPM').textContent = state.motor2Failed ? `${rpm} / 0` : `${rpm} RPM`;
+            document.getElementById('telAngle').textContent = (state.deckAngleDeg >= 0 ? '+' : '') + state.deckAngleDeg.toFixed(1) + '°';
+            document.getElementById('telEff').textContent = eff + '%';
+            document.getElementById('telEff').className = eff === 0
+                ? 'text-lg font-bold text-rose-500 font-mono-tech'
+                : eff < 55
+                    ? 'text-lg font-bold text-amber-400 font-mono-tech'
+                    : 'text-lg font-bold text-emerald-400 font-mono-tech';
+
+            document.getElementById('telDryness').textContent = state.screenTorn ? 'FAIL' : dryness + '%';
+
+            const telBeach = document.getElementById('telBeach');
+            if (state.screenTorn) {
+                telBeach.textContent = 'RUPTURED';
+                telBeach.className = 'text-lg font-bold text-rose-500 font-mono-tech';
+            } else if (mudLoss) {
+                telBeach.textContent = beachPct + '% LOSS!';
+                telBeach.className = 'text-lg font-bold text-rose-400 font-mono-tech';
+            } else {
+                telBeach.textContent = beachPct + '% OK';
+                telBeach.className = 'text-lg font-bold text-emerald-400 font-mono-tech';
+            }
+
+            const mudLossAlert = document.getElementById('mudLossAlert');
+            if (mudLoss) mudLossAlert.classList.remove('hidden');
+            else mudLossAlert.classList.add('hidden');
+
+            const motionBadge = document.getElementById('motionBadgeText');
+            if (state.motor2Failed) {
+                motionBadge.textContent = 'FAULT: Unbalanced Circular Motion (M2 Stalled)';
+            } else if (state.motionMode === 'linear') {
+                motionBadge.textContent = 'Linear Motion (45° Thrust Axis)';
+            } else {
+                motionBadge.textContent = 'Balanced Elliptical Motion (Oval Orbit)';
+            }
+        }
+
+        function updateFaultUI() {
+            const loadPct = Math.round(state.screenLoad);
+            const valLoad = document.getElementById('valScreenLoad');
+            const barLoad = document.getElementById('barScreenLoad');
+            const statusNote = document.getElementById('faultStatusNote');
+            const faultAlert = document.getElementById('faultAlert');
+            const faultText = document.getElementById('faultAlertText');
+            const btnRepair = document.getElementById('btnRepairAll');
+            const txtFailMotor = document.getElementById('txtFailMotor');
+
+            valLoad.textContent = state.screenTorn ? 'RUPTURED' : `Load: ${loadPct}%`;
+            barLoad.style.width = `${state.screenTorn ? 100 : loadPct}%`;
+
+            if (state.screenTorn) {
+                valLoad.className = 'text-xs font-mono-tech font-bold text-rose-500';
+                barLoad.className = 'h-full bg-rose-600 transition-all duration-150';
+                statusNote.textContent = 'CRITICAL: Screen mesh tore open! All clumped cuttings dumped into Clean Mud Sump!';
+                faultText.textContent = 'SCREEN RUPTURED: Cuttings Dumping into Clean Mud Sump!';
+                faultAlert.classList.remove('hidden');
+                btnRepair.classList.remove('hidden');
+            } else if (state.motor2Failed) {
+                valLoad.className = loadPct > 70 ? 'text-xs font-mono-tech font-bold text-rose-400' : 'text-xs font-mono-tech font-bold text-amber-400';
+                barLoad.className = loadPct > 70 ? 'h-full bg-rose-500 transition-all duration-150' : 'h-full bg-amber-500 transition-all duration-150';
+                if (loadPct < 38) {
+                    statusNote.textContent = `Stage 1: Motor M2 stopped! Cuttings cannot exit and are stalling on screen (${loadPct}%).`;
+                    faultText.textContent = `MOTOR M2 STOPPED: Cuttings Stalling on Screen (${loadPct}%)`;
+                } else if (loadPct < 75) {
+                    statusNote.textContent = `Stage 2: Large abnormal cuttings clumps building up heavily on the screen (${loadPct}%).`;
+                    faultText.textContent = `HEAVY CLUMPING: Abnormal Cuttings Mounds Growing (${loadPct}%)`;
+                } else {
+                    statusNote.textContent = `Stage 3: Extreme weight bowing the screen mesh — rupture imminent! (${loadPct}%).`;
+                    faultText.textContent = `CRITICAL OVERLOAD: Screen Bending & About to Tear! (${loadPct}%)`;
+                }
+                faultAlert.classList.remove('hidden');
+                btnRepair.classList.remove('hidden');
+            } else {
+                valLoad.className = 'text-xs font-mono-tech font-bold text-emerald-400';
+                barLoad.className = 'h-full bg-emerald-500 transition-all duration-150';
+                statusNote.textContent = 'Normal dual-motor operation. Cuttings convey cleanly.';
+                faultAlert.classList.add('hidden');
+                btnRepair.classList.add('hidden');
+            }
+
+            txtFailMotor.textContent = state.motor2Failed ? 'Motor M2 Tripped (Active Fault)' : 'Trip Motor M2 (Cuttings Pile-Up)';
+        }
+
+        function triggerScreenRupture(kin) {
+            if (state.screenTorn) return;
+            state.screenTorn = true;
+            state.screenLoad = 100;
+            triggerScreenTearSound();
+
+            const px = kin ? kin.pivotX : PIVOT_X;
+            const py = kin ? kin.pivotY : PIVOT_Y;
+            const deckRad = kin ? kin.deckRad : (state.deckAngleDeg * Math.PI) / 180;
+
+            // Convert every accumulated large clump boulder on the screen into a falling heavy chunk!
+            for (let b = 0; b < clumpBoulders.length; b++) {
+                const cb = clumpBoulders[b];
+                const wx = px + Math.cos(deckRad) * cb.lx - Math.sin(deckRad) * cb.ly;
+                const wy = py + Math.sin(deckRad) * cb.lx + Math.cos(deckRad) * cb.ly;
+                cuttings.push({
+                    x: wx,
+                    y: wy,
+                    vx: (Math.random() - 0.5) * 55,
+                    vy: 75 + Math.random() * 145,
+                    r: cb.r,
+                    micronSize: 280,
+                    verts: cb.verts,
+                    rot: cb.rot,
+                    vRot: (Math.random() - 0.5) * 9,
+                    wetness: 0.9,
+                    isClump: true,
+                    state: 'underflow'
+                });
+            }
+            clumpBoulders.length = 0;
+
+            // Add extra avalanche chunks bursting downward through the ripped mesh
+            const pileCenterX = px + state.tearLocalX;
+            const pileCenterY = py - 8;
+            for (let k = 0; k < 42; k++) {
+                const radius = 5.0 + Math.random() * 6.5;
+                const verts = [];
+                const sides = 6 + Math.floor(Math.random() * 3);
+                for (let s = 0; s < sides; s++) {
+                    const a = (s / sides) * Math.PI * 2;
+                    const rad = radius * (0.68 + Math.random() * 0.45);
+                    verts.push({ x: Math.cos(a) * rad, y: Math.sin(a) * rad });
+                }
+                cuttings.push({
+                    x: pileCenterX + (Math.random() - 0.5) * 140,
+                    y: pileCenterY - Math.random() * 48,
+                    vx: (Math.random() - 0.5) * 65,
+                    vy: 95 + Math.random() * 155,
+                    r: radius,
+                    micronSize: 260,
+                    verts,
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 10,
+                    wetness: 0.85,
+                    isClump: true,
+                    state: 'underflow'
+                });
+            }
+
+            // All stalled cuttings drop immediately through the rupture into the sump
+            for (let i = 0; i < cuttings.length; i++) {
+                if (cuttings[i].state === 'screen' || cuttings[i].state === 'stalled') {
+                    cuttings[i].state = 'underflow';
+                    cuttings[i].vy = 115 + Math.random() * 95;
+                    cuttings[i].vx = (Math.random() - 0.5) * 45;
+                }
+            }
+            updateFaultUI();
+            updateTelemetry();
+        }
+
+        // =========================================================================
+        // 5. KINEMATICS & PARTICLE PHYSICS
+        // =========================================================================
+        function getKinematics() {
+            const deckRad = (state.deckAngleDeg * Math.PI) / 180;
+            const amp = 2.6 + (state.gForce - 3.0) * 1.15;
+            const worldThrustAngle = (-135 * Math.PI) / 180 + deckRad; // Up & Left at 45° relative to deck
+
+            const osc = Math.sin(state.phase);
+            const perp = Math.cos(state.phase);
+
+            let dx = 0;
+            let dy = 0;
+
+            if (state.motor2Failed) {
+                // Single motor running -> weak unbalanced circular motion (no directional linear throw)
+                const faultAmp = amp * 0.65;
+                dx = Math.cos(state.phase) * faultAmp;
+                dy = Math.sin(state.phase) * faultAmp;
+            } else if (state.motionMode === 'linear') {
+                // Pure 45° linear oscillation
+                dx = Math.cos(worldThrustAngle) * osc * amp;
+                dy = Math.sin(worldThrustAngle) * osc * amp;
+            } else {
+                // Balanced elliptical orbit (major axis along 45°, minor axis 42% perpendicular)
+                const minorAxis = worldThrustAngle + Math.PI / 2;
+                dx = Math.cos(worldThrustAngle) * osc * amp + Math.cos(minorAxis) * perp * amp * 0.42;
+                dy = Math.sin(worldThrustAngle) * osc * amp + Math.sin(minorAxis) * perp * amp * 0.42;
+            }
+
+            const pivotX = PIVOT_X + dx;
+            const pivotY = PIVOT_Y + dy;
+            const screenLeftX = pivotX - Math.cos(deckRad) * SCREEN_LEN;
+            const screenLeftY = pivotY - Math.sin(deckRad) * SCREEN_LEN;
+
+            return {
+                deckRad,
+                amp,
+                osc,
+                dx,
+                dy,
+                worldThrustAngle,
+                pivotX,
+                pivotY,
+                screenRightX: pivotX,
+                screenRightY: pivotY,
+                screenLeftX,
+                screenLeftY
+            };
+        }
+
+        function spawnParticles(dt, kin) {
+            const flowNorm = state.flowRate / 350;
+            const beach = computeBeachFraction();
+
+            // Spawn Drilling Mud droplets continuously entering from the Flow Line
+            const mudRate = 52 * flowNorm;
+            const mudCount = Math.floor(mudRate * dt) + (Math.random() < (mudRate * dt) % 1 ? 1 : 0);
+            for (let i = 0; i < mudCount; i++) {
+                if (mudParticles.length >= MAX_MUD) break;
+                mudParticles.push({
+                    x: 992 + Math.random() * 8,
+                    y: 78 + (Math.random() - 0.5) * 20,
+                    vx: -145 * flowNorm,
+                    vy: 62 * flowNorm,
+                    r: 3.1 + Math.random() * 1.8,
+                    drainT: Math.min(0.98, Math.pow(Math.random(), 0.72) * beach),
+                    laneOffset: (Math.random() - 0.5) * 18,
+                    state: 'flowline'
+                });
+            }
+
+            // Spawn Drilled Cuttings continuously descending with mud in the Flow Line
+            const cutRate = 20 * flowNorm;
+            const cutCount = Math.floor(cutRate * dt) + (Math.random() < (cutRate * dt) % 1 ? 1 : 0);
+            for (let i = 0; i < cutCount; i++) {
+                if (cuttings.length >= MAX_CUTTINGS) break;
+                const micronSize = 60 + Math.random() * 220;
+                const radius = 2.6 + (micronSize / 280) * 3.8;
+                const verts = [];
+                const sides = 5 + Math.floor(Math.random() * 3);
+                for (let s = 0; s < sides; s++) {
+                    const a = (s / sides) * Math.PI * 2;
+                    const rad = radius * (0.72 + Math.random() * 0.42);
+                    verts.push({ x: Math.cos(a) * rad, y: Math.sin(a) * rad });
+                }
+                cuttings.push({
+                    x: 992 + Math.random() * 8,
+                    y: 78 + (Math.random() - 0.5) * 18,
+                    vx: -140 * flowNorm,
+                    vy: 60 * flowNorm,
+                    r: radius,
+                    micronSize,
+                    verts,
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 4,
+                    wetness: 1.0,
+                    isClump: false,
+                    laneOffset: (Math.random() - 0.5) * 18,
+                    state: 'flowline'
+                });
+            }
+
+            // Smoke from failed Motor M2
+            if (state.motor2Failed && Math.random() < 0.35) {
+                const mx = kin.pivotX - Math.cos(kin.deckRad) * 205 + Math.sin(kin.deckRad) * 108;
+                const my = kin.pivotY - Math.sin(kin.deckRad) * 205 - Math.cos(kin.deckRad) * 108;
+                smokeParticles.push({
+                    x: mx + (Math.random() - 0.5) * 16,
+                    y: my - 10,
+                    vx: (Math.random() - 0.5) * 16,
+                    vy: -26 - Math.random() * 24,
+                    r: 6 + Math.random() * 6,
+                    life: 1.0
+                });
+            }
+        }
+
+        // Helper: Guide mud & cuttings continuously along Flow Line -> Header Box -> Weir
+        function stepUpstreamFlow(p, simDt, flowNorm, kin) {
+            const speed = Math.max(0.55, flowNorm);
+            if (p.state === 'flowline') {
+                // Sloped Flow Line from (995, 78) to elbow (877, 132), then vertical drop to Header Box (y=215)
+                if (p.x > 884 + p.laneOffset * 0.45) {
+                    p.vx = -155 * speed;
+                    p.vy = 72 * speed;
+                    p.x += p.vx * simDt;
+                    p.y += p.vy * simDt;
+                    // Keep inside sloped pipe walls
+                    const pipeCenterY = 78 + ((995 - p.x) / 118) * 54;
+                    p.y = Math.max(pipeCenterY - 13, Math.min(pipeCenterY + 13, p.y));
+                } else {
+                    // Vertical drop down into Header Box
+                    const targetX = 877 + p.laneOffset * 0.65;
+                    p.vx = (targetX - p.x) * 8;
+                    p.vy = 185 * speed;
+                    p.x += p.vx * simDt;
+                    p.y += p.vy * simDt;
+                    if (p.y >= 216) {
+                        p.state = 'headerbox';
+                    }
+                }
+                return true;
+            }
+
+            if (p.state === 'headerbox') {
+                // Stage 1: Descend right chamber behind internal baffle plate (x = 830)
+                if (p.x > 836 && p.y < 355 + p.laneOffset * 0.5) {
+                    const targetX = 874 + p.laneOffset;
+                    p.vx = (targetX - p.x) * 4.5;
+                    p.vy = 135 * speed;
+                }
+                // Stage 2: Curve underneath the baffle plate (y ~ 358..384)
+                else if (p.x > 784 + p.laneOffset * 0.4) {
+                    p.vx = -125 * speed;
+                    const targetY = 368 + p.laneOffset * 0.45;
+                    p.vy = (targetY - p.y) * 5.0;
+                }
+                // Stage 3: Rise up left tranquilizing chamber toward Weir lip (x=745, y=292)
+                else {
+                    const targetX = 768 + p.laneOffset * 0.55;
+                    if (p.y > 296) {
+                        p.vx = (targetX - p.x) * 4.5;
+                        p.vy = -120 * speed;
+                    } else {
+                        // Overflow smoothly over Weir lip onto the Shale Shaker screen
+                        p.vx = -115 * speed;
+                        p.vy = (288 - p.y) * 5.0;
+                    }
+                }
+
+                p.x += p.vx * simDt;
+                p.y += p.vy * simDt;
+                if (p.vRot !== undefined) p.rot += p.vRot * simDt;
+
+                // Keep inside Header Box walls
+                p.x = Math.min(908, p.x);
+                p.y = Math.min(388, p.y);
+
+                // Transition onto Shaker Screen right at the Weir lip
+                if (p.x <= kin.screenRightX + 4 && p.y <= 302) {
+                    p.state = 'screen';
+                    p.x = kin.screenRightX + 2;
+                    p.y = Math.min(p.y, kin.screenRightY - 8);
+                    p.vx = -76 - Math.random() * 52 * speed;
+                    p.vy = 10 + Math.random() * 20;
+                }
+                return true;
+            }
+            return false;
+        }
+
+        // Pre-fill the Flow Line and Header Box so continuous flow is immediately visible on load
+        function seedFlowPath() {
+            const beach = computeBeachFraction();
+            const points = [
+                { x: 985, y: 82, st: 'flowline' }, { x: 955, y: 96, st: 'flowline' },
+                { x: 925, y: 110, st: 'flowline' }, { x: 895, y: 124, st: 'flowline' },
+                { x: 877, y: 155, st: 'flowline' }, { x: 877, y: 192, st: 'flowline' },
+                { x: 874, y: 240, st: 'headerbox' }, { x: 874, y: 285, st: 'headerbox' },
+                { x: 872, y: 332, st: 'headerbox' }, { x: 855, y: 365, st: 'headerbox' },
+                { x: 822, y: 370, st: 'headerbox' }, { x: 788, y: 360, st: 'headerbox' },
+                { x: 772, y: 330, st: 'headerbox' }, { x: 765, y: 300, st: 'headerbox' }
+            ];
+            points.forEach((pt) => {
+                for (let k = 0; k < 3; k++) {
+                    mudParticles.push({
+                        x: pt.x + (Math.random() - 0.5) * 14,
+                        y: pt.y + (Math.random() - 0.5) * 12,
+                        vx: 0,
+                        vy: 0,
+                        r: 3.1 + Math.random() * 1.7,
+                        drainT: Math.min(0.98, Math.pow(Math.random(), 0.72) * beach),
+                        laneOffset: (Math.random() - 0.5) * 18,
+                        state: pt.st
+                    });
+                }
+                const micronSize = 80 + Math.random() * 200;
+                const radius = 2.8 + (micronSize / 280) * 3.6;
+                const verts = [];
+                for (let s = 0; s < 6; s++) {
+                    const a = (s / 6) * Math.PI * 2;
+                    const rad = radius * (0.72 + Math.random() * 0.42);
+                    verts.push({ x: Math.cos(a) * rad, y: Math.sin(a) * rad });
+                }
+                cuttings.push({
+                    x: pt.x + (Math.random() - 0.5) * 12,
+                    y: pt.y + (Math.random() - 0.5) * 10,
+                    vx: 0,
+                    vy: 0,
+                    r: radius,
+                    micronSize,
+                    verts,
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 4,
+                    wetness: 1.0,
+                    isClump: false,
+                    laneOffset: (Math.random() - 0.5) * 18,
+                    state: pt.st
+                });
+            });
+        }
+
+        function updateSimulation(dt) {
+            const timeScale = state.slowMo ? 0.2 : 1.0;
+            const simDt = dt * timeScale;
+
+            // Advance motor rotation phase
+            const omega = 13 + (state.gForce - 3.0) * 3.6;
+            state.phase = (state.phase + omega * simDt) % (Math.PI * 200);
+
+            // Handle Spray Wash Bar timer
+            if (state.washTimer > 0) {
+                state.washTimer = Math.max(0, state.washTimer - dt);
+                if (state.blinding > 0) {
+                    state.blinding = Math.max(0, state.blinding - 26 * dt);
+                    document.getElementById('sliderBlinding').value = Math.round(state.blinding);
+                    document.getElementById('valBlinding').textContent = Math.round(state.blinding) + '%';
+                }
+            }
+
+            const kin = getKinematics();
+
+            // Record Orbit Scope trajectory
+            orbitHistory.push({ x: kin.dx, y: kin.dy });
+            if (orbitHistory.length > 75) orbitHistory.shift();
+
+            spawnParticles(simDt, kin);
+
+            const screenRightX = kin.screenRightX;
+            const screenRightY = kin.screenRightY;
+            const screenLeftX = kin.screenLeftX;
+            const screenLeftY = kin.screenLeftY;
+            const screenSpanX = Math.max(1, screenRightX - screenLeftX);
+            const beach = computeBeachFraction();
+            const mudLoss = beach >= 0.88 && !state.screenTorn;
+            const flowNorm = state.flowRate / 350;
+
+            // 1. Update Drilling Mud Particles
+            for (let i = mudParticles.length - 1; i >= 0; i--) {
+                const m = mudParticles[i];
+                if (stepUpstreamFlow(m, simDt, flowNorm, kin)) continue;
+
+                m.vy += 460 * simDt;
+                m.x += m.vx * simDt;
+                m.y += m.vy * simDt;
+
+                if (m.state === 'screen') {
+                    if (m.x <= screenRightX + 12 && m.x >= screenLeftX) {
+                        const t = Math.max(0, Math.min(1, (screenRightX - m.x) / screenSpanX));
+                        const localX = -t * SCREEN_LEN;
+                        const sag = !state.screenTorn ? Math.sin(t * Math.PI) * (state.screenLoad / 100) * 26 : 0;
+                        const screenY = screenRightY + t * (screenLeftY - screenRightY) + sag;
+                        const inTearZone = state.screenTorn && Math.abs(localX - state.tearLocalX) < state.tearWidth * 0.55;
+
+                        if (m.y + m.r >= screenY) {
+                            if (inTearZone || t >= m.drainT) {
+                                // Drain downward through the screen mesh into the Underflow Sump
+                                m.state = 'underflow';
+                                m.y = screenY + 6;
+                                m.vx *= 0.14;
+                                m.vy = 135 + Math.random() * 85;
+                            } else {
+                                // Flow along top of screen mesh within wet fluid beach
+                                m.y = screenY - m.r;
+                                m.vy = 0;
+                                m.vx = -62 - (state.flowRate / 600) * 65;
+                            }
+                        }
+                    } else if (m.x < screenLeftX) {
+                        if (mudLoss) {
+                            m.state = 'chute';
+                        } else {
+                            m.state = 'underflow';
+                            m.x = screenLeftX + 12;
+                            m.vx = 0;
+                            m.vy = 150;
+                        }
+                    }
+                } else if (m.state === 'underflow') {
+                    if (m.y >= SUMP_SURFACE_Y) {
+                        if (splashes.length < 40) {
+                            splashes.push({ x: m.x, y: SUMP_SURFACE_Y, r: 2, alpha: 0.75 });
+                        }
+                        mudParticles.splice(i, 1);
+                        continue;
+                    }
+                } else if (m.state === 'chute') {
+                    // Whole mud loss spilling over discharge chute
+                    const chuteY = 315 + Math.max(0, (215 - m.x)) * 0.62;
+                    if (m.x > 110 && m.y + m.r > chuteY) {
+                        m.y = chuteY - m.r;
+                        m.vx = -95;
+                        m.vy = 60;
+                    }
+                    if (m.y > 545 || m.x < 35) {
+                        mudParticles.splice(i, 1);
+                        continue;
+                    }
+                }
+            }
+
+            // 2. Update Drilled Cuttings Particles
+            for (let i = cuttings.length - 1; i >= 0; i--) {
+                const p = cuttings[i];
+                if (stepUpstreamFlow(p, simDt, flowNorm, kin)) continue;
+
+                p.vy += 520 * simDt;
+                p.x += p.vx * simDt;
+                p.y += p.vy * simDt;
+                p.rot += p.vRot * simDt;
+
+                if (p.state === 'screen' || p.state === 'stalled') {
+                    if (p.x <= screenRightX + 10 && p.x >= screenLeftX) {
+                        const t = Math.max(0, Math.min(1, (screenRightX - p.x) / screenSpanX));
+                        const localX = -t * SCREEN_LEN;
+                        const sag = !state.screenTorn ? Math.sin(t * Math.PI) * (state.screenLoad / 100) * 26 : 0;
+                        const screenY = screenRightY + t * (screenLeftY - screenRightY) + sag;
+                        const inTearZone = state.screenTorn && Math.abs(localX - state.tearLocalX) < state.tearWidth * 0.55;
+
+                        if (inTearZone && p.y + p.r >= screenY - 6) {
+                            // Screen is torn here -> cuttings dump straight into Clean Mud Sump!
+                            p.state = 'underflow';
+                            p.y = screenY + 8;
+                            p.vx *= 0.25;
+                            p.vy = 155 + Math.random() * 75;
+                        } else if (state.motor2Failed && !state.screenTorn) {
+                            // MOTOR M2 FAULT: Cuttings cannot convey out; they pile up into large abnormal mounds!
+                            const pileFrac = state.screenLoad / 100;
+                            const distFromCenter = Math.abs(localX - state.tearLocalX);
+                            const moundSpan = 95 + pileFrac * 155;
+                            const bell = distFromCenter < moundSpan
+                                ? Math.pow(Math.cos((distFromCenter / moundSpan) * (Math.PI / 2)), 1.3)
+                                : 0;
+                            const moundHeight = bell * pileFrac * 74;
+                            const surfaceY = screenY - moundHeight;
+
+                            if (p.y + p.r >= surfaceY) {
+                                if (p.micronSize < state.meshMicrons && pileFrac < 0.25) {
+                                    p.state = 'underflow';
+                                    p.y = screenY + 6;
+                                    p.vx *= 0.2;
+                                    p.vy = 110;
+                                } else {
+                                    // Stall and clump onto the growing mound (prevent exit to discharge chute)
+                                    p.state = 'stalled';
+                                    p.y = surfaceY - p.r;
+                                    const targetX = screenRightX + state.tearLocalX;
+                                    const pullToMound = (targetX - p.x) * 0.75;
+                                    p.vx = pullToMound + (Math.random() - 0.5) * 18;
+                                    p.vy = -6 - Math.random() * 14;
+                                    p.vRot = (Math.random() - 0.5) * 1.5;
+                                }
+                            }
+                        } else if (p.y + p.r >= screenY) {
+                            if (p.micronSize < state.meshMicrons) {
+                                // Undersized fine solids pass through mesh into sump
+                                p.state = 'underflow';
+                                p.y = screenY + 6;
+                                p.vx *= 0.2;
+                                p.vy = 110;
+                            } else {
+                                // Normal dual-motor operation: cuttings hop uphill to discharge
+                                p.state = 'screen';
+                                p.y = screenY - p.r;
+                                const ellipticalFactor = state.motionMode === 'elliptical' ? 0.88 : 1.0;
+                                const throwSpeed = (145 + (state.gForce - 3.0) * 42) * ellipticalFactor;
+                                const anglePenalty = 1 - state.deckAngleDeg * 0.048;
+                                const strokeBoost = 0.72 + Math.max(0, kin.osc) * 0.65;
+
+                                p.vx = Math.cos(kin.worldThrustAngle) * throwSpeed * anglePenalty * strokeBoost;
+                                p.vy = Math.sin(kin.worldThrustAngle) * throwSpeed * strokeBoost;
+                                p.vRot = -3.5 - Math.random() * 5;
+
+                                // Dewatering: shed accompanying mud through the screen
+                                if (p.wetness > 0.15 && mudParticles.length < MAX_MUD) {
+                                    p.wetness = Math.max(0, p.wetness - 0.32);
+                                    mudParticles.push({
+                                        x: p.x,
+                                        y: screenY + 6,
+                                        vx: (Math.random() - 0.5) * 16,
+                                        vy: 130 + Math.random() * 65,
+                                        r: 2.8,
+                                        drainT: 0,
+                                        state: 'underflow'
+                                    });
+                                }
+
+                                triggerCuttingsRattle(p.r);
+                            }
+                        }
+                    } else if (p.x < screenLeftX) {
+                        if (state.motor2Failed && !state.screenTorn) {
+                            // Keep cuttings trapped on the screen during motor fault (no direct exit)
+                            p.x = screenLeftX + 6;
+                            p.vx = 25;
+                            p.state = 'stalled';
+                        } else {
+                            p.state = 'chute';
+                            p.wetness = 0;
+                        }
+                    }
+                } else if (p.state === 'chute') {
+                    // Slide down Discharge Chute into Cuttings Ditch
+                    const chuteY = 315 + Math.max(0, (215 - p.x)) * 0.62;
+                    if (p.x > 110 && p.y + p.r >= chuteY) {
+                        p.y = chuteY - p.r;
+                        p.vx = -105;
+                        p.vy = 62;
+                    }
+                    if (p.y > 545 || p.x < 35) {
+                        cuttings.splice(i, 1);
+                        continue;
+                    }
+                } else if (p.state === 'underflow') {
+                    if (p.y >= SUMP_SURFACE_Y) {
+                        if (state.screenTorn) {
+                            state.sumpContamination = Math.min(1, state.sumpContamination + (p.isClump ? 0.035 : 0.014));
+                        }
+                        if (splashes.length < 40) {
+                            splashes.push({ x: p.x, y: SUMP_SURFACE_Y, r: p.isClump ? 5 : 2.5, alpha: 0.9 });
+                        }
+                        cuttings.splice(i, 1);
+                        continue;
+                    }
+                }
+            }
+
+            // 3. Update Screen Overload Stress (slow build-up of large clumps ~13-15 sec before rupture)
+            let stalledCount = 0;
+            for (let i = 0; i < cuttings.length; i++) {
+                if (cuttings[i].state === 'stalled') stalledCount++;
+            }
+            if (state.motor2Failed && !state.screenTorn) {
+                const loadRate = (3.6 + Math.min(stalledCount, 45) * 0.085) * (state.flowRate / 350);
+                state.screenLoad = Math.min(100, state.screenLoad + loadRate * simDt);
+
+                // Spawn large abnormal cuttings clumps stacked inside the growing mound
+                const targetClumps = Math.floor((state.screenLoad / 100) * 68);
+                while (clumpBoulders.length < targetClumps) {
+                    const frac = state.screenLoad / 100;
+                    const spread = 55 + frac * 145;
+                    const lx = state.tearLocalX + (Math.random() - 0.5) * spread * 1.4;
+                    const clampedLx = Math.max(-SCREEN_LEN + 35, Math.min(-35, lx));
+                    const dist = Math.abs(clampedLx - state.tearLocalX);
+                    const bell = Math.max(0, Math.cos(Math.min(1, dist / (spread + 10)) * (Math.PI / 2)));
+                    const maxH = bell * frac * 72;
+                    const ly = -Math.random() * Math.max(6, maxH) + bell * frac * 14;
+                    const radius = 5.5 + Math.random() * 7.5;
+                    const verts = [];
+                    const sides = 6 + Math.floor(Math.random() * 3);
+                    for (let s = 0; s < sides; s++) {
+                        const a = (s / sides) * Math.PI * 2;
+                        const rad = radius * (0.65 + Math.random() * 0.45);
+                        verts.push({ x: Math.cos(a) * rad, y: Math.sin(a) * rad });
+                    }
+                    clumpBoulders.push({
+                        lx: clampedLx,
+                        ly: ly,
+                        r: radius,
+                        verts: verts,
+                        rot: Math.random() * Math.PI * 2,
+                        shade: Math.random() < 0.5 ? '#57534e' : '#78716c'
+                    });
+                }
+
+                if (state.screenLoad >= 100) {
+                    triggerScreenRupture(kin);
+                }
+                updateFaultUI();
+            } else if (!state.motor2Failed && !state.screenTorn && state.screenLoad > 0) {
+                state.screenLoad = Math.max(0, state.screenLoad - 26 * simDt);
+                if (state.screenLoad < 2) clumpBoulders.length = 0;
+                updateFaultUI();
+            }
+
+            // 4. Update Smoke & Splashes
+            for (let i = smokeParticles.length - 1; i >= 0; i--) {
+                const s = smokeParticles[i];
+                s.x += s.vx * simDt;
+                s.y += s.vy * simDt;
+                s.r += 10 * simDt;
+                s.life -= 0.75 * simDt;
+                if (s.life <= 0) smokeParticles.splice(i, 1);
+            }
+            for (let i = splashes.length - 1; i >= 0; i--) {
+                const sp = splashes[i];
+                sp.r += 24 * simDt;
+                sp.alpha -= 2.2 * simDt;
+                if (sp.alpha <= 0) splashes.splice(i, 1);
+            }
+        }
+
+        // =========================================================================
+        // 6. DRAWING FUNCTIONS
+        // =========================================================================
+        function drawCoilSpring(x1, y1, x2, y2, coils, width) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            const ang = Math.atan2(dy, dx);
+            ctx.save();
+            ctx.translate(x1, y1);
+            ctx.rotate(ang);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 3.2;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(len * 0.12, 0);
+            const step = (len * 0.76) / coils;
+            for (let i = 0; i < coils; i++) {
+                const sx = len * 0.12 + i * step;
+                ctx.lineTo(sx + step * 0.25, -width);
+                ctx.lineTo(sx + step * 0.75, width);
+            }
+            ctx.lineTo(len * 0.88, 0);
+            ctx.lineTo(len, 0);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawArrow(x1, y1, x2, y2, color, lineWidth = 2.5) {
+            const headLen = 9;
+            const angle = Math.atan2(y2 - y1, x2 - x1);
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawStaticFrame(kin) {
+            // 1. Heavy Yellow Steel Skid Base
+            ctx.fillStyle = '#eab308';
+            ctx.strokeStyle = '#854d0e';
+            ctx.lineWidth = 2;
+            ctx.fillRect(195, 535, 735, 22);
+            ctx.strokeRect(195, 535, 735, 22);
+            // Skid inner flange line
+            ctx.strokeStyle = '#ca8a04';
+            ctx.beginPath();
+            ctx.moveTo(200, 546);
+            ctx.lineTo(925, 546);
+            ctx.stroke();
+
+            // 2. Clean Mud Underflow Sump Tank
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(215, 385);
+            ctx.lineTo(215, 535);
+            ctx.lineTo(745, 535);
+            ctx.lineTo(745, 385);
+            ctx.fill();
+            ctx.stroke();
+
+            // Drilling Mud Pool inside the Underflow Sump Tank
+            const contam = state.sumpContamination;
+            const rTop = Math.round(217 * (1 - contam) + 100 * contam);
+            const gTop = Math.round(119 * (1 - contam) + 92 * contam);
+            const bTop = Math.round(6 * (1 - contam) + 84 * contam);
+            const rBot = Math.round(120 * (1 - contam) + 60 * contam);
+            const gBot = Math.round(53 * (1 - contam) + 56 * contam);
+            const bBot = Math.round(15 * (1 - contam) + 52 * contam);
+
+            const sumpGrad = ctx.createLinearGradient(0, SUMP_SURFACE_Y, 0, 535);
+            sumpGrad.addColorStop(0, `rgba(${rTop}, ${gTop}, ${bTop}, 0.88)`);
+            sumpGrad.addColorStop(1, `rgba(${rBot}, ${gBot}, ${bBot}, 0.96)`);
+
+            ctx.fillStyle = sumpGrad;
+            ctx.beginPath();
+            ctx.moveTo(217, SUMP_SURFACE_Y);
+            for (let sx = 217; sx <= 743; sx += 24) {
+                const wave = Math.sin(sx * 0.045 + state.phase * 0.45) * 2.2;
+                ctx.lineTo(sx, SUMP_SURFACE_Y + wave);
+            }
+            ctx.lineTo(743, 533);
+            ctx.lineTo(217, 533);
+            ctx.closePath();
+            ctx.fill();
+
+            // Mud surface highlight line
+            ctx.strokeStyle = contam > 0.25 ? 'rgba(168, 162, 158, 0.55)' : 'rgba(251, 191, 36, 0.55)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let sx = 217; sx <= 743; sx += 24) {
+                const wave = Math.sin(sx * 0.045 + state.phase * 0.45) * 2.2;
+                if (sx === 217) ctx.moveTo(sx, SUMP_SURFACE_Y + wave);
+                else ctx.lineTo(sx, SUMP_SURFACE_Y + wave);
+            }
+            ctx.stroke();
+
+            // Settled cuttings sediment at the bottom of the sump when screen ruptures
+            if (contam > 0.02) {
+                const sedHeight = Math.min(34, contam * 34);
+                ctx.fillStyle = '#57534e';
+                ctx.beginPath();
+                ctx.moveTo(220, 533);
+                ctx.quadraticCurveTo(490, 533 - sedHeight * 1.6, 740, 533);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // Surface splash ripples from falling mud droplets & cuttings
+            for (let i = 0; i < splashes.length; i++) {
+                const sp = splashes[i];
+                ctx.strokeStyle = `rgba(253, 224, 71, ${sp.alpha * 0.65})`;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.ellipse(sp.x, sp.y, sp.r * 1.4, sp.r * 0.45, 0, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // 3. Header Box (Possum Belly) on Right Side (Cutaway View)
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(745, 295); // Weir lip adjacent to screen
+            ctx.lineTo(745, 395);
+            ctx.lineTo(915, 395);
+            ctx.lineTo(915, 210);
+            ctx.lineTo(768, 210);
+            ctx.lineTo(768, 295);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Semi-transparent Mud Pool inside Header Box so descending cuttings remain visible
+            ctx.fillStyle = 'rgba(180, 83, 9, 0.42)';
+            ctx.beginPath();
+            ctx.moveTo(747, 298);
+            ctx.lineTo(747, 392);
+            ctx.lineTo(912, 392);
+            ctx.lineTo(912, 296);
+            ctx.closePath();
+            ctx.fill();
+
+            // Internal Baffle Plate inside Header Box
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(830, 218);
+            ctx.lineTo(830, 340);
+            ctx.stroke();
+
+            // Subtle Flow Direction Guide Arrows inside Header Box
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+            ctx.lineWidth = 1.8;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(877, 225);
+            ctx.lineTo(877, 365);
+            ctx.quadraticCurveTo(877, 378, 830, 378);
+            ctx.quadraticCurveTo(772, 378, 772, 350);
+            ctx.lineTo(772, 300);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Bypass Valve indicator
+            ctx.fillStyle = '#475569';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(872, 372, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(864, 372);
+            ctx.lineTo(880, 372);
+            ctx.stroke();
+
+            // Cutaway Sloped Inlet Flow Line Pipe (From Wellhead into Header Box)
+            ctx.save();
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(998, 58);
+            ctx.lineTo(855, 124);
+            ctx.lineTo(855, 212);
+            ctx.lineTo(899, 212);
+            ctx.lineTo(899, 146);
+            ctx.lineTo(998, 100);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Semi-transparent Mud Stream inside Flow Line Pipe
+            ctx.fillStyle = 'rgba(217, 119, 6, 0.36)';
+            ctx.beginPath();
+            ctx.moveTo(996, 65);
+            ctx.lineTo(861, 128);
+            ctx.lineTo(861, 298);
+            ctx.lineTo(893, 298);
+            ctx.lineTo(893, 142);
+            ctx.lineTo(996, 94);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // 4. Cuttings Discharge Chute & Cuttings Ditch (Left Side)
+            ctx.fillStyle = '#334155';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(215, 315);
+            ctx.lineTo(110, 380);
+            ctx.lineTo(118, 390);
+            ctx.lineTo(215, 330);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Cuttings Ditch Bin
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(40, 460);
+            ctx.lineTo(40, 555);
+            ctx.lineTo(165, 555);
+            ctx.lineTo(165, 460);
+            ctx.stroke();
+
+            // Dry cuttings pile in ditch
+            ctx.fillStyle = '#57534e';
+            ctx.beginPath();
+            ctx.moveTo(43, 553);
+            ctx.quadraticCurveTo(102, 488, 162, 553);
+            ctx.closePath();
+            ctx.fill();
+
+            // 5. Isolation Springs & Deck Angle Mechanical Jack
+            const frontMountX = kin.screenLeftX + 35;
+            const frontMountY = kin.screenLeftY + 26;
+            const rearMountX = kin.screenRightX - 35;
+            const rearMountY = kin.screenRightY + 26;
+
+            // Rear Isolation Spring + Mechanical Deck Angle Jack
+            const jackLift = (state.deckAngleDeg + 1) * 4.5;
+            ctx.fillStyle = '#475569';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.fillRect(rearMountX - 18, 410, 36, 125);
+            ctx.strokeRect(rearMountX - 18, 410, 36, 125);
+            // Threaded jack screw
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(rearMountX - 6, 385 - jackLift, 12, 30 + jackLift);
+            drawCoilSpring(rearMountX, rearMountY, rearMountX, 385 - jackLift, 5, 11);
+
+            // Front Isolation Spring Pedestal
+            ctx.fillStyle = '#475569';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.fillRect(frontMountX - 16, 400, 32, 135);
+            ctx.strokeRect(frontMountX - 16, 400, 32, 135);
+            drawCoilSpring(frontMountX, frontMountY, frontMountX, 400, 5, 11);
+        }
+
+        function drawVibratingBasket(kin) {
+            ctx.save();
+            ctx.translate(kin.pivotX, kin.pivotY);
+            ctx.rotate(kin.deckRad);
+
+            // 1. Shaker Basket Side Wall (Cutaway Frame)
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(8, -58);
+            ctx.lineTo(-SCREEN_LEN - 10, -58);
+            ctx.lineTo(-SCREEN_LEN - 10, 26);
+            ctx.lineTo(8, 26);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 2. Wet Mud Beach Layer on Top of Screen
+            const beach = computeBeachFraction();
+            const beachLen = SCREEN_LEN * beach;
+            if (!state.screenTorn) {
+                const beachGrad = ctx.createLinearGradient(0, 0, -beachLen, 0);
+                beachGrad.addColorStop(0, 'rgba(217, 119, 6, 0.82)');
+                beachGrad.addColorStop(0.75, 'rgba(180, 83, 9, 0.45)');
+                beachGrad.addColorStop(1, 'rgba(180, 83, 9, 0.0)');
+                ctx.fillStyle = beachGrad;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(0, -14);
+                ctx.quadraticCurveTo(-beachLen * 0.5, -10, -beachLen, 0);
+                ctx.closePath();
+                ctx.fill();
+
+                // Screen Blinding (Mud Cake Clogging) overlay
+                if (state.blinding > 0) {
+                    ctx.fillStyle = `rgba(120, 53, 15, ${(state.blinding / 100) * 0.85})`;
+                    ctx.fillRect(-SCREEN_LEN * 0.85, -3, SCREEN_LEN * 0.75, 6);
+                }
+            }
+
+            // 3. Shaker Screen Mesh Deck (Sagging + Abnormal Clumps OR Ruptured Tear)
+            const gap = state.apiMesh === 80 ? 8 : state.apiMesh === 120 ? 5.5 : state.apiMesh === 170 ? 4 : 2.8;
+            if (!state.screenTorn) {
+                const loadFrac = state.screenLoad / 100;
+                const maxSag = loadFrac * 26;
+
+                // Accumulating abnormal massive mound + large rocky clumps on top of the screen
+                if (state.screenLoad > 2) {
+                    const pileH = loadFrac * 74;
+                    const pileW = 105 + loadFrac * 215;
+                    const cx = state.tearLocalX;
+
+                    // Dark wet-mud-bound cuttings core mound
+                    ctx.fillStyle = '#44403c';
+                    ctx.strokeStyle = '#78716c';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - pileW / 2, maxSag * 0.65);
+                    ctx.bezierCurveTo(
+                        cx - pileW * 0.32, -pileH * 1.15,
+                        cx + pileW * 0.32, -pileH * 1.25,
+                        cx + pileW / 2, maxSag * 0.65
+                    );
+                    ctx.quadraticCurveTo(cx, maxSag * 1.35, cx - pileW / 2, maxSag * 0.65);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Secondary irregular clumped rock ridges
+                    ctx.fillStyle = '#57534e';
+                    ctx.beginPath();
+                    ctx.moveTo(cx - pileW * 0.38, maxSag * 0.7);
+                    ctx.quadraticCurveTo(cx - pileW * 0.14, -pileH * 1.38, cx + pileW * 0.08, -pileH * 0.45);
+                    ctx.quadraticCurveTo(cx + pileW * 0.22, -pileH * 1.12, cx + pileW * 0.40, maxSag * 0.7);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Individual large abnormal cuttings clumps embedded in the heap
+                    for (let b = 0; b < clumpBoulders.length; b++) {
+                        const cb = clumpBoulders[b];
+                        const sagOffset = Math.sin(((-cb.lx) / SCREEN_LEN) * Math.PI) * maxSag;
+                        ctx.save();
+                        ctx.translate(cb.lx, cb.ly + sagOffset * 0.7);
+                        ctx.rotate(cb.rot);
+                        ctx.fillStyle = cb.shade;
+                        ctx.strokeStyle = '#a8a29e';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.moveTo(cb.verts[0].x, cb.verts[0].y);
+                        for (let v = 1; v < cb.verts.length; v++) {
+                            ctx.lineTo(cb.verts[v].x, cb.verts[v].y);
+                        }
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    // Strain / snapping wire flashes when overload exceeds 75%
+                    if (state.screenLoad > 75 && Math.random() < 0.45) {
+                        ctx.strokeStyle = '#fbbf24';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(cx - 25, maxSag + 2);
+                        ctx.lineTo(cx - 8, maxSag + 14);
+                        ctx.lineTo(cx + 12, maxSag + 6);
+                        ctx.stroke();
+                    }
+
+                    if (state.showLabels) {
+                        ctx.font = '700 11px JetBrains Mono, monospace';
+                        ctx.fillStyle = state.screenLoad > 75 ? '#f43f5e' : '#fbbf24';
+                        ctx.textAlign = 'center';
+                        const pileLabel = state.screenLoad > 75
+                            ? `⚠️ SCREEN STRAINING! (${Math.round(state.screenLoad)}%)`
+                            : `CLUMPING CUTTINGS (${Math.round(state.screenLoad)}%)`;
+                        ctx.fillText(pileLabel, cx, -pileH - 18);
+                    }
+                }
+
+                // Intact screen mesh bowing under heavy clumped weight
+                ctx.strokeStyle = state.screenLoad > 75 ? '#ef4444' : state.screenLoad > 45 ? '#f59e0b' : '#e2e8f0';
+                ctx.lineWidth = state.screenLoad > 75 ? 4.5 : 4;
+                ctx.setLineDash([gap, gap]);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(-SCREEN_LEN / 2, maxSag * 1.45, -SCREEN_LEN, 0);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            } else {
+                // RUPTURED SCREEN MESH with jagged hanging flaps
+                const tearLeft = state.tearLocalX - state.tearWidth / 2;
+                const tearRight = state.tearLocalX + state.tearWidth / 2;
+
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 4;
+                ctx.setLineDash([gap, gap]);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(tearRight, 0);
+                ctx.moveTo(tearLeft, 0);
+                ctx.lineTo(-SCREEN_LEN, 0);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Torn jagged hanging mesh edges
+                ctx.strokeStyle = '#f43f5e';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.moveTo(tearRight, 0);
+                ctx.lineTo(tearRight - 14, 18);
+                ctx.lineTo(tearRight - 6, 30);
+                ctx.moveTo(tearLeft, 0);
+                ctx.lineTo(tearLeft + 16, 22);
+                ctx.lineTo(tearLeft + 8, 34);
+                ctx.stroke();
+
+                if (state.showLabels) {
+                    ctx.font = '800 11px JetBrains Mono, monospace';
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('💥 RUPTURED MESH', state.tearLocalX, -14);
+                }
+            }
+
+            // Screen Clamping Wedges
+            ctx.fillStyle = '#f59e0b';
+            for (let wx = -50; wx > -SCREEN_LEN; wx -= 140) {
+                ctx.fillRect(wx - 10, -8, 20, 6);
+            }
+
+            // 4. Spray Wash Bar (Active Water Jets)
+            if (state.washTimer > 0) {
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(-80, -48);
+                ctx.lineTo(-420, -48);
+                ctx.stroke();
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+                ctx.lineWidth = 2;
+                for (let sx = -100; sx >= -400; sx -= 50) {
+                    ctx.beginPath();
+                    ctx.moveTo(sx, -46);
+                    ctx.lineTo(sx - 12, -2);
+                    ctx.moveTo(sx, -46);
+                    ctx.lineTo(sx + 12, -2);
+                    ctx.stroke();
+                }
+            }
+
+            // 5. Overhead Vibrator Motor Beam & Dual Motors (M1 & M2)
+            ctx.fillStyle = '#334155';
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(-355, -108, 195, 52);
+            ctx.strokeRect(-355, -108, 195, 52);
+
+            const m1X = -310;
+            const m2X = -205;
+            const mY = -108;
+
+            // Motor 1 (Counter-Clockwise)
+            drawMotor(m1X, mY, state.phase, false, 'M1');
+            // Motor 2 (Clockwise, or Stalled if failed)
+            drawMotor(m2X, mY, -state.phase, state.motor2Failed, 'M2');
+
+            // 6. Resultant Vibration Thrust Vector
+            if (state.showVectors) {
+                const centerX = (m1X + m2X) * 0.5;
+                const vecLen = 42 + (state.gForce - 3.0) * 8;
+                const thrustRad = (-135 * Math.PI) / 180;
+                const vx = Math.cos(thrustRad) * vecLen * (state.motor2Failed ? 0.35 : kin.osc);
+                const vy = Math.sin(thrustRad) * vecLen * (state.motor2Failed ? 0.35 : kin.osc);
+                drawArrow(centerX, mY, centerX + vx, mY + vy, '#f43f5e', 3.5);
+            }
+
+            ctx.restore();
+        }
+
+        function drawMotor(x, y, angle, isFailed, label) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            // Outer Motor Housing
+            ctx.fillStyle = isFailed ? '#450a0a' : '#d97706';
+            ctx.strokeStyle = isFailed ? '#ef4444' : '#fbbf24';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, 30, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Inner Cutaway Chamber
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(0, 0, 23, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Eccentric Counterweight (Half-Moon)
+            ctx.save();
+            ctx.rotate(isFailed ? 0.8 : angle);
+            ctx.fillStyle = isFailed ? '#7f1d1d' : '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(0, 0, 19, -Math.PI * 0.45, Math.PI * 0.45);
+            ctx.lineTo(0, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Eccentric Force Vector
+            if (state.showVectors && !isFailed) {
+                drawArrow(0, 0, 36, 0, '#22d3ee', 2.2);
+            }
+            ctx.restore();
+
+            // Center Shaft
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Label
+            ctx.font = '700 10px JetBrains Mono, monospace';
+            ctx.fillStyle = isFailed ? '#fca5a5' : '#fef3c7';
+            ctx.textAlign = 'center';
+            ctx.fillText(isFailed ? `${label} FAULT` : label, 0, -36);
+
+            ctx.restore();
+        }
+
+        function drawParticles() {
+            // 1. Drilling Mud Droplets
+            for (let i = 0; i < mudParticles.length; i++) {
+                const m = mudParticles[i];
+                ctx.fillStyle = m.state === 'underflow' ? 'rgba(217, 119, 6, 0.82)' : '#d97706';
+                ctx.beginPath();
+                ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 2. Drilled Cuttings (Polygonal Rock Fragments & Falling Clumps)
+            for (let i = 0; i < cuttings.length; i++) {
+                const p = cuttings[i];
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.isClump ? '#57534e' : (p.wetness > 0.4 ? '#78716c' : '#a8a29e');
+                ctx.strokeStyle = p.isClump ? '#d6d3d1' : '#e7e5e4';
+                ctx.lineWidth = p.isClump ? 1.2 : 0.75;
+                ctx.beginPath();
+                ctx.moveTo(p.verts[0].x, p.verts[0].y);
+                for (let v = 1; v < p.verts.length; v++) {
+                    ctx.lineTo(p.verts[v].x, p.verts[v].y);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 3. Smoke Particles from Failed Motor M2
+            for (let i = 0; i < smokeParticles.length; i++) {
+                const s = smokeParticles[i];
+                ctx.fillStyle = `rgba(148, 163, 184, ${s.life * 0.45})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawOrbitScope() {
+            if (!state.showOrbit) return;
+            const bx = 26;
+            const by = 52;
+            const bw = 128;
+            const bh = 114;
+            const cx = bx + bw * 0.5;
+            const cy = by + bh * 0.54;
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, bw, bh, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = '700 10px JetBrains Mono, monospace';
+            ctx.fillStyle = '#94a3b8';
+            ctx.textAlign = 'center';
+            ctx.fillText('ORBIT SCOPE', cx, by + 16);
+
+            // Crosshair
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(bx + 14, cy);
+            ctx.lineTo(bx + bw - 14, cy);
+            ctx.moveTo(cx, by + 24);
+            ctx.lineTo(cx, by + bh - 12);
+            ctx.stroke();
+
+            // Orbit Trail
+            if (orbitHistory.length > 1) {
+                ctx.strokeStyle = state.motor2Failed ? '#f43f5e' : '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                const zoom = 4.2;
+                for (let i = 0; i < orbitHistory.length; i++) {
+                    const px = cx + orbitHistory[i].x * zoom;
+                    const py = cy + orbitHistory[i].y * zoom;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                const last = orbitHistory[orbitHistory.length - 1];
+                ctx.fillStyle = '#f43f5e';
+                ctx.beginPath();
+                ctx.arc(cx + last.x * zoom, cy + last.y * zoom, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawLabels() {
+            if (!state.showLabels) return;
+            ctx.save();
+            ctx.font = '700 11px Inter, sans-serif';
+            ctx.fillStyle = '#cbd5e1';
+            ctx.textAlign = 'center';
+
+            ctx.fillText('FLOW LINE (FROM WELL)', 915, 50);
+            ctx.fillText('HEADER BOX', 835, 418);
+            ctx.fillText('(POSSUM BELLY)', 835, 433);
+            ctx.fillText('WEIR', 748, 280);
+            ctx.fillText('DISCHARGE CHUTE', 145, 326);
+            ctx.fillText('CUTTINGS DITCH', 102, 578);
+
+            ctx.fillStyle = state.sumpContamination > 0.2 ? '#fda4af' : '#fcd34d';
+            ctx.fillText(
+                state.sumpContamination > 0.2 ? 'CONTAMINATED MUD SUMP!' : 'CLEAN MUD UNDERFLOW SUMP',
+                490,
+                506
+            );
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText('DECK JACK & SPRINGS', 710, 578);
+            ctx.fillText('SKID BASE FRAME', 490, 578);
+            ctx.restore();
+        }
+
+        function render() {
+            const rect = wrapper.getBoundingClientRect();
+            ctx.clearRect(0, 0, rect.width, rect.height);
+
+            ctx.save();
+            ctx.translate(offsetX, offsetY);
+            ctx.scale(renderScale, renderScale);
+
+            const kin = getKinematics();
+            drawStaticFrame(kin);
+            drawVibratingBasket(kin);
+            drawParticles();
+            drawOrbitScope();
+            drawLabels();
+
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 7. MAIN ANIMATION LOOP
+        // =========================================================================
+        function animate(timestamp) {
+            if (!state.lastTime) state.lastTime = timestamp;
+            const dt = Math.min(0.05, (timestamp - state.lastTime) / 1000);
+            state.lastTime = timestamp;
+
+            if (state.isPlaying) {
+                updateSimulation(dt);
+                updateTelemetry();
+            }
+            render();
+            requestAnimationFrame(animate);
+        }
+
+        // =========================================================================
+        // 8. UI EVENT LISTENERS
+        // =========================================================================
+        document.getElementById('btnAudio').addEventListener('click', async () => {
+            if (!audio.initialized) await initAudioEngine();
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('audioIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+            document.getElementById('audioText').textContent = state.soundEnabled ? 'Sound: ON' : 'Sound: OFF';
+            const btn = document.getElementById('btnAudio');
+            btn.className = state.soundEnabled
+                ? 'px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 border border-amber-400 text-white text-sm font-bold flex items-center gap-2 transition'
+                : 'px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-bold flex items-center gap-2 transition';
+            updateAudioParams();
+        });
+
+        document.getElementById('btnPlayPause').addEventListener('click', () => {
+            state.isPlaying = !state.isPlaying;
+            document.getElementById('playIcon').textContent = state.isPlaying ? '⏸' : '▶';
+            document.getElementById('playText').textContent = state.isPlaying ? 'Pause' : 'Play';
+            updateAudioParams();
+        });
+
+        document.getElementById('btnSlowMo').addEventListener('click', () => {
+            state.slowMo = !state.slowMo;
+            document.getElementById('slowMoBadge').classList.toggle('hidden', !state.slowMo);
+            const btn = document.getElementById('btnSlowMo');
+            btn.className = state.slowMo
+                ? 'px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 border border-amber-400 text-white text-sm font-bold flex items-center gap-1.5 transition'
+                : 'px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-bold flex items-center gap-1.5 transition';
+            updateAudioParams();
+        });
+
+        function setMotionMode(mode) {
+            state.motionMode = mode;
+            orbitHistory.length = 0;
+            const btnLin = document.getElementById('btnLinear');
+            const btnEll = document.getElementById('btnElliptical');
+            const activeCls = 'motion-btn py-2 px-2 rounded-lg border border-amber-500 bg-amber-500/15 text-xs font-bold text-amber-300 transition';
+            const idleCls = 'motion-btn py-2 px-2 rounded-lg border border-slate-700 bg-slate-800/80 text-xs font-bold text-slate-300 hover:border-amber-500/60 transition';
+            btnLin.className = mode === 'linear' ? activeCls : idleCls;
+            btnEll.className = mode === 'elliptical' ? activeCls : idleCls;
+            updateTelemetry();
+        }
+        document.getElementById('btnLinear').addEventListener('click', () => setMotionMode('linear'));
+        document.getElementById('btnElliptical').addEventListener('click', () => setMotionMode('elliptical'));
+
+        document.getElementById('sliderGForce').addEventListener('input', (e) => {
+            state.gForce = parseFloat(e.target.value);
+            document.getElementById('valGForce').textContent = state.gForce.toFixed(1) + ' G';
+            updateAudioParams();
+            updateTelemetry();
+        });
+
+        document.getElementById('sliderAngle').addEventListener('input', (e) => {
+            state.deckAngleDeg = parseFloat(e.target.value);
+            document.getElementById('valAngle').textContent = (state.deckAngleDeg >= 0 ? '+' : '') + state.deckAngleDeg.toFixed(1) + '°';
+            updateTelemetry();
+        });
+
+        document.getElementById('sliderFlow').addEventListener('input', (e) => {
+            state.flowRate = parseInt(e.target.value, 10);
+            document.getElementById('valFlow').textContent = state.flowRate + ' GPM';
+            updateAudioParams();
+            updateTelemetry();
+        });
+
+        document.getElementById('sliderViscosity').addEventListener('input', (e) => {
+            state.viscosity = parseInt(e.target.value, 10);
+            document.getElementById('valViscosity').textContent = state.viscosity + ' s/qt';
+            updateTelemetry();
+        });
+
+        document.getElementById('sliderBlinding').addEventListener('input', (e) => {
+            state.blinding = parseInt(e.target.value, 10);
+            document.getElementById('valBlinding').textContent = state.blinding + '%';
+            updateTelemetry();
+        });
+
+        document.getElementById('btnWashScreen').addEventListener('click', () => {
+            state.washTimer = 3.5;
+            updateAudioParams();
+        });
+
+        document.querySelectorAll('.mesh-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                state.apiMesh = parseInt(btn.dataset.mesh, 10);
+                state.meshMicrons = parseInt(btn.dataset.micron, 10);
+                document.querySelectorAll('.mesh-btn').forEach((b) => {
+                    b.className = 'mesh-btn py-2 px-2 rounded-lg border border-slate-700 bg-slate-800/80 text-xs font-bold text-slate-300 hover:border-amber-500/60 transition';
+                });
+                btn.className = 'mesh-btn py-2 px-2 rounded-lg border border-amber-500 bg-amber-500/15 text-xs font-bold text-amber-300 transition';
+                updateAudioParams();
+                updateTelemetry();
+            });
+        });
+
+        // Fault Simulation Controls
+        document.getElementById('btnFailMotor').addEventListener('click', () => {
+            state.motor2Failed = true;
+            orbitHistory.length = 0;
+            updateAudioParams();
+            updateFaultUI();
+            updateTelemetry();
+        });
+
+        document.getElementById('btnTearScreen').addEventListener('click', () => {
+            triggerScreenRupture(getKinematics());
+        });
+
+        document.getElementById('btnRepairAll').addEventListener('click', () => {
+            state.motor2Failed = false;
+            state.screenTorn = false;
+            state.screenLoad = 0;
+            state.sumpContamination = 0;
+            clumpBoulders.length = 0;
+            smokeParticles.length = 0;
+            orbitHistory.length = 0;
+            updateAudioParams();
+            updateFaultUI();
+            updateTelemetry();
+        });
+
+        document.getElementById('chkVectors').addEventListener('change', (e) => { state.showVectors = e.target.checked; });
+        document.getElementById('chkOrbit').addEventListener('change', (e) => { state.showOrbit = e.target.checked; });
+        document.getElementById('chkLabels').addEventListener('change', (e) => { state.showLabels = e.target.checked; });
+
+        document.getElementById('btnReset').addEventListener('click', () => {
+            state.gForce = 5.5;
+            state.deckAngleDeg = 2.0;
+            state.flowRate = 350;
+            state.viscosity = 45;
+            state.blinding = 0;
+            state.washTimer = 0;
+            state.motor2Failed = false;
+            state.screenTorn = false;
+            state.screenLoad = 0;
+            state.sumpContamination = 0;
+            state.apiMesh = 120;
+            state.meshMicrons = 125;
+            clumpBoulders.length = 0;
+            smokeParticles.length = 0;
+            mudParticles.length = 0;
+            cuttings.length = 0;
+            orbitHistory.length = 0;
+            seedFlowPath();
+
+            document.getElementById('sliderGForce').value = 5.5;
+            document.getElementById('valGForce').textContent = '5.5 G';
+            document.getElementById('sliderAngle').value = 2.0;
+            document.getElementById('valAngle').textContent = '+2.0°';
+            document.getElementById('sliderFlow').value = 350;
+            document.getElementById('valFlow').textContent = '350 GPM';
+            document.getElementById('sliderViscosity').value = 45;
+            document.getElementById('valViscosity').textContent = '45 s/qt';
+            document.getElementById('sliderBlinding').value = 0;
+            document.getElementById('valBlinding').textContent = '0%';
+            setMotionMode('linear');
+            updateAudioParams();
+            updateFaultUI();
+            updateTelemetry();
+        });
+
+        // Start simulation cleanly on window load
+        window.onload = function () {
+            resizeCanvas();
+            seedFlowPath();
+            updateTelemetry();
+            updateFaultUI();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>

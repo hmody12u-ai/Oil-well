@@ -1,0 +1,311 @@
+import type {
+  M13EquipmentItem,
+  M13ManifoldNode,
+  M13SchematicConfig,
+} from '../types/module13';
+
+export const MODULE13_META = {
+  moduleNumber: '13',
+  title: 'Wellhead Equipment & Pressure Integrity',
+  subtitle: 'BUCS-151H · Buzurgan Oilfield · Pad bs217h · Rig 70DB (BHDC-36)',
+  wellName: 'BUCS-151H',
+  field: 'Buzurgan Oilfield (South Dome, Iraq)',
+  pad: 'bs217h',
+  rig: '70DB (BHDC-36)',
+  sourceDocumentName: '(BHDC-36)BUCS-151H（bs217h）Well Drilling Program-FINAL.pdf',
+  gaugeDisclaimer: 'ILLUSTRATIVE — NOT A LIVE SENSOR',
+  fitDisclaimer: 'EDUCATIONAL CONCEPT ONLY — NOT FOR FIELD TESTING',
+  kickDisclaimer:
+    'EDUCATIONAL CONCEPT ONLY — normalized conceptual relationship without source calculations, influx limits, or well-control procedures.',
+  missingSubsectionNote:
+    'Source documentation contains subsections 13.5.1, 13.5.3, and 13.5.4. Subsection 13.5.2 is not present in the source document and is intentionally not invented.',
+  safetyBoundaryNotice:
+    'This module presents equipment geometry, assembly progression, and qualitative pressure-integrity concepts only. Operational pressure-test setpoints, hold durations, pumping rates, valve sequences, FIT pressures, and kick-tolerance calculations are intentionally excluded.',
+  completionTreeNote:
+    'Source notes that whether to install a Christmas Tree (X-mas tree) is determined by the separate completion program. No Christmas Tree configuration is invented here.',
+};
+
+export const M13_EQUIPMENT: M13EquipmentItem[] = [
+  {
+    id: 'annular-21',
+    category: 'BOP Stack',
+    name: '21-1/4" Annular BOP',
+    pressureDesignation: '14 MPa',
+    sizeLabel: '21-1/4"',
+    sourceDescription: '21-1/4" 14 MPa Annular BOP listed for the second-spudding surface stack.',
+    assemblyPosition: 'Top preventer of the 21-1/4" BOP stack directly beneath the bell nipple.',
+    explanation:
+      'Uses an elastomeric packing element designed conceptually to close around tubulars of varied diameters or open bore to provide an upper annular pressure barrier.',
+    artworkKind: 'annular',
+    accentColor: '#ef4444',
+  },
+  {
+    id: 'double-ram-21',
+    category: 'BOP Stack',
+    name: '21-1/4" Double Ram BOP',
+    pressureDesignation: '14 MPa',
+    sizeLabel: '21-1/4"',
+    sourceDescription: '21-1/4" 14 MPa Double Ram BOP (5-1/2" pipe ram & blind ram).',
+    assemblyPosition: 'Mid-section of the 21-1/4" stack between the annular BOP and drilling spool.',
+    explanation:
+      'Combines two opposing hydraulic ram cavities inside one body: a pipe ram shaped to seal around drillpipe and a blind ram shaped to close an open borehole.',
+    artworkKind: 'double-ram',
+    accentColor: '#f97316',
+  },
+  {
+    id: 'spool-21',
+    category: 'BOP Stack',
+    name: '21-1/4" Drilling Spool',
+    pressureDesignation: '14 MPa',
+    sizeLabel: '21-1/4"',
+    sourceDescription: '21-1/4" 14 MPa Drilling Spool with flanged side outlets.',
+    assemblyPosition: 'Lower part of the 21-1/4" stack above the 21-1/4" casing head.',
+    explanation:
+      'Provides flanged lateral outlets for connecting conceptual choke and kill lines beneath the ram preventers.',
+    artworkKind: 'spool',
+    accentColor: '#f59e0b',
+  },
+  {
+    id: 'annular-13',
+    category: 'BOP Stack',
+    name: '13-5/8" Annular BOP',
+    pressureDesignation: '35 MPa',
+    sizeLabel: '13-5/8"',
+    sourceDescription: '13-5/8" 35 MPa Annular BOP used on the third, fourth, and fifth spudding stacks.',
+    assemblyPosition: 'Top preventer of the 13-5/8" BOP stack.',
+    explanation:
+      'Upper sealing element on deeper drilling intervals providing flexible annular containment concepts above the higher-rated ram stack.',
+    artworkKind: 'annular',
+    accentColor: '#ef4444',
+  },
+  {
+    id: 'double-ram-13',
+    category: 'BOP Stack',
+    name: '13-5/8" Double Ram BOP',
+    pressureDesignation: '70 MPa',
+    sizeLabel: '13-5/8"',
+    sourceDescription: '13-5/8" 70 MPa Double Ram BOP (shear ram & 3-1/2"~5-1/2" pipe ram).',
+    assemblyPosition: 'Directly below the 13-5/8" annular preventer above the drilling spool.',
+    explanation:
+      'Pairs a shear ram cavity (emergency shearing barrier concept) with a pipe ram cavity inside a heavy flanged housing.',
+    artworkKind: 'double-ram',
+    accentColor: '#dc2626',
+  },
+  {
+    id: 'spool-13',
+    category: 'BOP Stack',
+    name: '13-5/8" Drilling Spool',
+    pressureDesignation: '70 MPa',
+    sizeLabel: '13-5/8"',
+    sourceDescription: '13-5/8" 70 MPa Drilling Spool connecting inner control lines.',
+    assemblyPosition: 'Between the upper double ram BOP and the lower single ram BOP.',
+    explanation:
+      'Heavy-walled flanged spacer featuring opposed side outlets hosting the conceptual choke and kill manifold isolation valves.',
+    artworkKind: 'spool',
+    accentColor: '#f59e0b',
+  },
+  {
+    id: 'single-ram-13',
+    category: 'BOP Stack',
+    name: '13-5/8" Single Ram BOP',
+    pressureDesignation: '70 MPa',
+    sizeLabel: '13-5/8"',
+    sourceDescription: '13-5/8" 70 MPa Single Ram BOP (5"-5-1/2" pipe ram).',
+    assemblyPosition: 'Lowermost ram preventer directly above the adapter or variable flange.',
+    explanation:
+      'Provides an additional dedicated pipe-ram sealing cavity below the drilling spool for redundant pressure barrier concepts.',
+    artworkKind: 'pipe-ram',
+    accentColor: '#fb7185',
+  },
+  {
+    id: 'adapter-flange',
+    category: 'BOP Stack',
+    name: 'Adapter Flange',
+    pressureDesignation: 'Source-Listed Transition',
+    sizeLabel: '13-5/8" 10M × 13-5/8" 5M',
+    sourceDescription: 'Adapter flange (13-5/8" 10M × 13-5/8" 5M) used in the third spudding stack.',
+    assemblyPosition: 'Interfaces the lower 70 MPa BOP stack flange with the 13-5/8" 35 MPa wellhead.',
+    explanation:
+      'Bridges matching nominal bore flanges with differing pressure-class ring grooves (source schematic labels BX159 / BX160).',
+    artworkKind: 'adapter-flange',
+    accentColor: '#94a3b8',
+  },
+  {
+    id: 'variable-flange',
+    category: 'BOP Stack',
+    name: 'Variable Flange',
+    pressureDesignation: 'Source-Listed Transition',
+    sizeLabel: '13-5/8" 10M × 11" 5M',
+    sourceDescription: 'Variable flange (13-5/8" 10M × 11" 5M) used above the 11" tubing head.',
+    assemblyPosition: 'Between the 13-5/8" single ram BOP and the 11" × 35 MPa tubing spool.',
+    explanation:
+      'Transitions both nominal bore diameter and bolt/ring-gasket interface (source schematic notes BX159 / R54) between the BOP stack and tubing head.',
+    artworkKind: 'variable-flange',
+    accentColor: '#cbd5e1',
+  },
+  {
+    id: 'casing-head-21',
+    category: 'Casing Head',
+    name: '21-1/4" Casing Head',
+    pressureDesignation: '14 MPa',
+    sizeLabel: '21-1/4" · BB Class',
+    sourceDescription: '21-1/4" 14 MPa casing head, "BB" class, connected to 20" casing.',
+    assemblyPosition: 'Seated inside the cellar atop the 20" surface casing.',
+    explanation:
+      'Anchors the surface casing inside the cellar and provides the flanged base for mounting the initial 21-1/4" BOP stack.',
+    artworkKind: 'casing-head',
+    accentColor: '#06b6d4',
+  },
+  {
+    id: 'casing-head-13',
+    category: 'Casing Head',
+    name: '13-5/8" Casing Head',
+    pressureDesignation: '35 MPa',
+    sizeLabel: '13-5/8" · BB or DD Class',
+    sourceDescription:
+      '13-5/8" 35 MPa casing head, "BB" or "DD" class. Upper connection accommodates 9-5/8" casing hanger; lower connects to 13-3/8" casing.',
+    assemblyPosition: 'Cellar wellhead foundation supporting subsequent BOP and tubing-spool assemblies.',
+    explanation:
+      'Primary structural wellhead body carrying intermediate casing weight and supporting internal casing hangers and annulus outlets.',
+    artworkKind: 'casing-head',
+    accentColor: '#14b8a6',
+    notes: 'Source lists "BB" or "DD" class — verify exact installed trim class manually.',
+  },
+  {
+    id: 'tubing-spool-11',
+    category: 'Tubing Spool',
+    name: '11" Tubing Spool',
+    pressureDesignation: '35 MPa',
+    sizeLabel: '11" · FF-NL Class',
+    sourceDescription:
+      '11" 35 MPa tubing spool, "FF-NL" class, coated with corrosion-resistant paint. Upper accepts tubing hanger; lower connects to 13-5/8" casing head.',
+    assemblyPosition: 'Installed above the 13-5/8" casing head from fourth spudding through completion.',
+    explanation:
+      'Seals the annulus above the 9-5/8" casing string and provides the upper landing profile for a future tubing hanger and completion tree.',
+    artworkKind: 'tubing-spool',
+    accentColor: '#38bdf8',
+  },
+];
+
+export const M13_SCHEMATIC_CONFIGS: M13SchematicConfig[] = [
+  {
+    id: 'first-spud',
+    label: 'Configuration A — First Spudding',
+    shortLabel: '1st Spud',
+    title: 'First Spudding Reference Arrangement',
+    summary: 'Open cellar reference showing RKB, ground level, centerline datum, and documented RKB-to-ground distance prior to surface casing installation.',
+    casings: [],
+    rkbToGroundNote: 'Documented RKB to Ground Level: 10.7 m',
+    cellarNote: 'Open cellar excavation centered beneath rotary table',
+    components: ['RKB Datum Line', 'Ground Level Reference', 'Cellar Excavation', 'Vertical Centerline'],
+  },
+  {
+    id: 'second-spud',
+    label: 'Configuration B — Second Spudding',
+    shortLabel: '2nd Spud',
+    title: '21-1/4" Surface BOP & Wellhead Stack',
+    summary: '21-1/4" 14 MPa wellhead configuration installed atop the 20" surface casing with annular, double ram (pipe & blind), and drilling spool.',
+    casings: ['20" Casing'],
+    rkbToGroundNote: 'Documented RKB to Ground Level: 10.7 m',
+    cellarNote: 'Source diagram references ~0.8 m / 1.0 m cellar offsets',
+    components: ['21-1/4" Annular BOP (14 MPa)', 'Pipe Ram Preventer', 'Blind Ram Preventer (14 MPa)', 'Drilling Spool (14 MPa)', '21-1/4" Casing Head (14 MPa)', '20" Casing'],
+  },
+  {
+    id: 'third-spud',
+    label: 'Configuration C — Third Spudding',
+    shortLabel: '3rd Spud',
+    title: '13-5/8" BOP Stack & Adapter Flange',
+    summary: 'Upgraded 13-5/8" arrangement combining 35 MPa annular, 70 MPa shear/pipe double ram, 70 MPa drilling spool, 70 MPa pipe ram, and adapter flange above the 13-5/8" wellhead.',
+    casings: ['20" Casing', '13-3/8" Casing'],
+    rkbToGroundNote: 'Documented RKB to Ground Level: 10.7 m',
+    cellarNote: 'Source diagram references 0.8 m / 0.847 m cellar offsets',
+    components: ['13-5/8" Annular BOP (35 MPa)', 'Shear Ram BOP (70 MPa)', 'Upper Pipe Ram BOP (70 MPa)', 'Drilling Spool (70 MPa)', 'Lower Pipe Ram BOP (70 MPa)', 'Adapter Flange (10M × 5M)', '13-5/8" Wellhead (35 MPa)', '20" & 13-3/8" Casings'],
+  },
+  {
+    id: 'fourth-spud',
+    label: 'Configuration D — Fourth Spudding',
+    shortLabel: '4th Spud',
+    title: '13-5/8" Stack, Variable Flange & 11" Tubing Head',
+    summary: 'Adds the 11" × 35 MPa tubing head and variable flange (13-5/8" 10M × 11" 5M) above the 13-5/8" wellhead after landing the 9-5/8" casing.',
+    casings: ['20" Casing', '13-3/8" Casing', '9-5/8" Casing'],
+    rkbToGroundNote: 'Documented RKB to Ground Level: 10.7 m',
+    cellarNote: 'Source diagram references 0.8 m / 0.847 m cellar offsets',
+    components: ['13-5/8" Annular BOP (35 MPa)', 'Shear Ram BOP (70 MPa)', 'Upper Pipe Ram BOP (70 MPa)', 'Drilling Spool (70 MPa)', 'Lower Pipe Ram BOP (70 MPa)', 'Variable Flange (13-5/8" 10M × 11" 5M)', '11" Tubing Head (35 MPa)', '13-5/8" Wellhead (35 MPa)', '20", 13-3/8" & 9-5/8" Casings'],
+  },
+  {
+    id: 'fifth-spud',
+    label: 'Configuration E — Fifth Spudding',
+    shortLabel: '5th Spud',
+    title: 'Fifth Spudding Surface Stack Arrangement',
+    summary: 'Maintains the 13-5/8" BOP stack, variable flange, 11" tubing head, and 13-5/8" wellhead arrangement shown in the source diagram.',
+    casings: ['20" Casing', '13-3/8" Casing', '9-5/8" Casing'],
+    rkbToGroundNote: 'Documented RKB to Ground Level: 10.7 m',
+    cellarNote: 'Source diagram references 0.8 m / 0.847 m cellar offsets',
+    components: ['13-5/8" Annular BOP (35 MPa)', 'Shear Ram BOP (70 MPa)', 'Upper Pipe Ram BOP (70 MPa)', 'Drilling Spool (70 MPa)', 'Lower Pipe Ram BOP (70 MPa)', 'Variable Flange (13-5/8" 10M × 11" 5M)', '11" Tubing Head (35 MPa)', '13-5/8" Wellhead (35 MPa)', '20", 13-3/8" & 9-5/8" Casings'],
+    sourceNote:
+      'Source audit: The printed Fifth Spudding schematic uses the same surface stack drawing as the Fourth Spudding schematic. Preserved separately without inventing unshown surface modifications.',
+  },
+  {
+    id: 'completion',
+    label: 'Configuration F — Completion Wellhead',
+    shortLabel: 'Completion',
+    title: 'Completion Wellhead (X-mas Tree TBD)',
+    summary: 'Final drilling handover wellhead configuration with BOP stack removed, leaving the 11" × 35 MPa tubing head above the 13-5/8" × 35 MPa wellhead and cellar.',
+    casings: ['20" Casing', '13-3/8" Casing', '9-5/8" Casing'],
+    rkbToGroundNote: 'BOP stack removed · Ground level reference shown',
+    cellarNote: 'Wellhead remains anchored inside cellar',
+    components: ['11" Tubing Head (35 MPa)', '13-5/8" Wellhead (35 MPa)', '20", 13-3/8" & 9-5/8" Casings', 'Ground Level & Cellar'],
+    sourceNote: MODULE13_META.completionTreeNote,
+  },
+];
+
+export const M13_MANIFOLD_NODES: M13ManifoldNode[] = [
+  { id: 'kill-manifold', label: 'Kill Manifold (70 MPa)', kind: 'Flowline', pathGroup: 'Kill Line', description: 'Surface branch linking kill-pump inlet lines to the drilling spool side outlet (educational representation only).', x: 150, y: 215 },
+  { id: 'one-way-upper', label: 'One-Way Valve (Kill)', kind: 'One-Way Valve', pathGroup: 'Kill Line', description: 'Check-valve symbol depicting unidirectional conceptual flow from remote kill pump.', x: 150, y: 120 },
+  { id: 'gate-y2', label: 'Gate Valve Symbol (Y2)', kind: 'Gate Valve', pathGroup: 'Kill Line', description: 'Manual isolation symbol on the kill manifold schematic.', x: 150, y: 165 },
+  { id: 'gate-y1', label: 'Gate Valve Symbol (Y1)', kind: 'Gate Valve', pathGroup: 'Kill Line', description: 'Side isolation symbol flanking the kill junction.', x: 96, y: 215 },
+  { id: 'spool-link', label: 'Wellhead Drilling Spool', kind: 'BOP Interface', pathGroup: 'Wellhead', description: 'Central BOP drilling spool connecting kill line (left) and choke line (right) via inner gate valve symbols (1#, 2#, 3#, 4#).', x: 390, y: 215 },
+  { id: 'choke-j1', label: 'Choke Control (J1 / J4 / J12)', kind: 'Choke / Control', pathGroup: 'Choke Line', description: 'Illustrative choke valve symbol group representing conceptual pressure-drop control pathways.', x: 645, y: 112 },
+  { id: 'choke-gauge', label: 'Pressure Gauge (Illustrative)', kind: 'Gauge', pathGroup: 'Choke Line', description: 'ILLUSTRATIVE — NOT A LIVE SENSOR. Represents conceptual manifold pressure monitoring position.', x: 615, y: 215 },
+  { id: 'flowline', label: 'Right Flowline', kind: 'Flowline', pathGroup: 'Choke Line', description: 'Discharge line routed safely away from the wellhead assembly (conceptual depiction only).', x: 760, y: 215 },
+  { id: 'poor-boy', label: 'Poor Boy / Mud-Gas Separator', kind: 'Separator', pathGroup: 'Return / Degassing', description: 'Conceptual atmospheric gas separator vessel dividing entrained gas from liquid drilling fluid.', x: 768, y: 318 },
+  { id: 'degas-line', label: 'Degassing Line & Shaker Link', kind: 'Flowline', pathGroup: 'Return / Degassing', description: 'Separate conceptual outlet routes directing separated gas to the degassing line and fluid toward the shale shaker.', x: 842, y: 356 },
+];
+
+export const M13_INTEGRITY_COMPONENTS = [
+  {
+    name: 'Casing Strings',
+    whyImportant: 'Structural steel wellbore walls isolating subsurface formations and forming the primary downhole containment shell.',
+    conceptNote: 'Rated-pressure designation reflects design envelope; integrity conceptually depends on sound material, threads, and annular cement.',
+  },
+  {
+    name: 'Casing Head',
+    whyImportant: 'Anchors casing weight at surface and seals external casing annuli inside the cellar.',
+    conceptNote: 'Serves as the structural pressure foundation for every subsequent BOP and tubing-spool flange connection.',
+  },
+  {
+    name: 'Tubing Spool',
+    whyImportant: 'Upper wellhead spool linking the 13-5/8" casing head to a future tubing hanger.',
+    conceptNote: 'Provides corrosion-protected annular sealing above the 9-5/8" casing string.',
+  },
+  {
+    name: 'Annular BOP',
+    whyImportant: 'Uppermost flexible barrier designed to seal around varied pipe sizes or open hole.',
+    conceptNote: 'Acts as the first surface containment element during illustrative pressure-control scenarios.',
+  },
+  {
+    name: 'Ram BOPs (Pipe / Blind / Shear)',
+    whyImportant: 'Dedicated mechanical sealing barriers rated for high containment designations.',
+    conceptNote: 'Different ram geometries address tubular sealing, open-bore closure, or emergency shearing concepts.',
+  },
+  {
+    name: 'Drilling Spool',
+    whyImportant: 'Connects side outlets for kill and choke lines safely beneath the ram stack.',
+    conceptNote: 'Flanged ring-gasket interfaces must remain leak-tight across pressure-holding concepts.',
+  },
+  {
+    name: 'Manifold Connections',
+    whyImportant: 'Routes returning or injected fluids through choke and kill paths.',
+    conceptNote: 'Flanges, valves, and lines form an integrated containment boundary extending away from the rig floor.',
+  },
+];
